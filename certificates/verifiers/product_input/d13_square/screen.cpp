@@ -1,4 +1,4 @@
-// Apply the exact one-box interval test of Theorem 5.7 at q=13, r=12.
+// Apply the exact one-box interval test of d12_odd/ at q=13, r=12.
 // Read column heights, one restricted type per line. Print unresolved types.
 #include <gmpxx.h>
 #include <algorithm>

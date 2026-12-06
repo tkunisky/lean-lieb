@@ -1,4 +1,4 @@
-// The canonical one-corner signs of Theorem 5.7 from the one-hole formula of Theorem 5.7.
+// The canonical one-corner signs, from the one-hole formula for a full Pieri swap.
 #define main local_price_main
 #include "local.cpp"
 #undef main
@@ -59,7 +59,7 @@ struct SignedKernel {
     struct Output{Q pi;std::vector<Q> factors;bool negative;Seq shape;};
     // Enumerate a horizontal addition via the prefixes of equal-height columns
     // that receive new cells, with the remaining new cells placed in row one.
-    // The reduced determinants in Theorem 5.7 select the full-sector sign exactly.
+    // The reduced determinants on the exceptional content runs select the full-sector sign exactly.
     bool full_sign(const Seq& z,Mask mark,unsigned K,const Seq& h) {
         const int b=h.size(),first=p-size(K);
         int overlap=0;

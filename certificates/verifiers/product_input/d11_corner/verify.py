@@ -1,4 +1,4 @@
-"""Regenerate all Theorem 5.7 exceptions and replay the explicit (q+c) rule."""
+"""Regenerate all hook-product exceptions (d10_hooks/) and replay the explicit (q+c) rule."""
 from concurrent.futures import ProcessPoolExecutor
 from collections import Counter
 from batch import candidates

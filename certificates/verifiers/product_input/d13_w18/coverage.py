@@ -16,14 +16,14 @@ parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument("verifier", type=Path)
 parser.add_argument("limit", type=int)
 parser.add_argument("archives", nargs="+", type=Path)
-parser.add_argument("--prior-signed",type=Path,help="replay earlier Theorem 5.7 passes for any required type absent from the archives")
+parser.add_argument("--prior-signed",type=Path,help="replay earlier d13_packed/ passes for any required type absent from the archives")
 parser.add_argument("--shape",help="verify just this thirteen-row core, given as comma-separated row lengths")
-parser.add_argument("--mixed",nargs="+",type=Path,default=[],help="also replay explicit sign selections in Theorem 5.7 JSONL format")
+parser.add_argument("--mixed",nargs="+",type=Path,default=[],help="also replay explicit sign selections in the d13_packed/mixed_height.py JSONL format")
 args=parser.parse_args()
-with gzip.open(here/"packed-18.txt.gz","rb") as stream:
+with gzip.open(here.parents[2]/"d13_durfee13"/"product_w18"/"packed-18.txt.gz","rb") as stream:
     packed=stream.read()
-# Digest recorded by Theorem 5.7 at width 18.
-with gzip.open(here.parent/"../../../d13_durfee13/product_other_widths/d13_checkpoint.json.gz","rt") as stream:
+# Digest recorded by d13_checkpoint.json.gz at width 18.
+with gzip.open(here.parents[2]/"d13_durfee13"/"product_other_widths"/"d13_checkpoint.json.gz","rt") as stream:
     checkpoint=json.load(stream)["18"]
 digest=checkpoint["sha256"]
 assert sha256(packed).hexdigest()==digest

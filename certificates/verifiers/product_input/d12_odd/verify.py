@@ -4,11 +4,13 @@ from odd import *
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'core_residual'))
 from marked import mass_table,column
 from projectors import removals
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from archives import text
 import json
 
 here=Path(__file__).resolve().parent
-simple={(q,tuple(h)):w for q,h,w in map(json.loads,(here/'extra.jsonl').read_text().splitlines())}
-adaptive={(q,tuple(h)):w for q,h,w in map(json.loads,(here/'adaptive.jsonl').read_text().splitlines())}
+simple={(q,tuple(h)):w for q,h,w in map(json.loads,text('d12_product/d12_odd_extra.jsonl.gz').splitlines())}
+adaptive={(q,tuple(h)):w for q,h,w in map(json.loads,text('d12_product/d12_odd_adaptive.jsonl.gz').splitlines())}
 
 
 def maxratio(q,b,i):

@@ -8,11 +8,11 @@ For each archive:
   * every column has dimension-weighted sum zero (checked exactly);
   * 'column-max' archives: column j enters as B_j / max|B_j| with B = f^nu a_nu(J);
     a peel term (shape t, h steps) enters as -1 at t and +1 at the h-fold pure peel
-    of t (Theorem 5.7; each step needs len-1 >= last row, which is asserted);
+    of t (pure peeling, Theorem 2.2; each step needs len-1 >= last row, which is asserted);
   * the combined normalized vector v has v[src] < 0 and v[nu] >= 0 for all other nu;
-  * strong exits (Theorem 5.7, Theorem 5.7): every positive output has Durfee rank <= d-1;
+  * strong exits (Theorem 5.5): every positive output has Durfee rank <= d-1;
   * weak exits: at least one positive output has Durfee rank <= 13 or peels to a
-    14-row core passing criterion (1) of Theorem 5.7 (single K, r = 13); outputs whose core
+    14-row core passing the binomial test (5) of Theorem 2.3 (single K, r = 13); outputs whose core
     is lexicographically larger than the source are reported (allowed at order 202).
 Prints one line per archive.  Run: python3 certificates/verifiers/tableau_exit/verify_tableau_exact.py PATH...
 """
@@ -64,7 +64,7 @@ def check(path, strong_rank=None):
         if tag[0] == 'peel':
             # column-max archives: entries -1, +1 in normalized coordinates;
             # the order-202 archives (tag without h): one step, weight in the
-            # unnormalized coordinates of Theorem 5.7, i.e. -w f^t, +w f^t normalized
+            # unnormalized coordinates of the archive, i.e. -w f^t, +w f^t normalized
             t = tuple(tag[1]); h = tag[2] if len(tag) > 2 else 1; u = t
             assert colmax == (len(tag) > 2)
             assert pa.is_partition(t) and sum(t) == n and h >= 1
@@ -103,11 +103,11 @@ def check(path, strong_rank=None):
     good = len(low) + len(rawsafe)
     status = 'OK'
     if strong_rank is not None and keep:
-        # rank-13 sources (Theorem 5.7, Theorem 5.7): every same-rank output must peel to a core of a
-        # width closed independently: not 14, 16, 18 (Theorem 5.7, audited), or
-        # (14^u,13^(13-u)) with u <= 3 (Theorem 5.7, audited), or width 16 of order <= 177
-        # (minimum-order test of Theorem 5.7, audited); widths 16 and 18 otherwise are
-        # reported and checked against Theorem 5.7 by hand.
+        # rank-13 sources: every same-rank output must peel to a core of a
+        # width closed independently: not 14, 16, 18 (product-input price certificates), or
+        # (14^u,13^(13-u)) with u <= 3, or width 16 of order <= 177
+        # (minimum-order test); widths 16 and 18 otherwise are
+        # reported and checked against the width-16 and width-18 archives by hand.
         cs = [core(s) for s in keep]
         def closed(c):
             q = c[0]

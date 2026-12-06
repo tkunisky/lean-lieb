@@ -1,4 +1,4 @@
-"""Build and check a proposed linear combination of the marked rank columns of Theorem 5.7."""
+"""Build and check a proposed linear combination of the marked rank columns of d12_odd/."""
 from functools import lru_cache
 from itertools import combinations, product
 from math import comb, prod

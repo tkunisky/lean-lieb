@@ -7,6 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 here=Path(__file__).resolve().parent
+archives=here.parents[2]/'d12_product'
 # Counts after prefix pruning and after rounding each square root downward.
 expected={12:(8617,1805),14:(29462,1855),16:(36733,278),18:(375,0),20:(0,0),22:(0,0)}
 
@@ -42,5 +43,5 @@ if __name__=='__main__':
                 remaining=tmp/f'slices-{q}-open.txt'
                 assert line_count(remaining)==exception_count
                 if exception_count:
-                    run('recheck.py',remaining,here/f'extra-{q}.jsonl')
+                    run('recheck.py',remaining,archives/f'd12_w{q}_prices.jsonl.gz')
             print('height 12 width',q,'verified',flush=True)

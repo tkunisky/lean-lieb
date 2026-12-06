@@ -12,6 +12,9 @@ import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
+CERTIFICATES = HERE.parents[2]
+ARCHIVES = CERTIFICATES / "d13_durfee13" / "product_w16"
+CHECKPOINT = CERTIFICATES / "d13_durfee13" / "product_other_widths" / "d13_checkpoint.json.gz"
 
 
 def archives_for(order):
@@ -20,21 +23,21 @@ def archives_for(order):
         181:["band-181.gz","fill-181.gz","thick-181.gz"],
         182:["band-182.gz","repair182a.gz","repair182b.gz"],
         183:["layer-183.gz"],184:["level-184.gz"],185:["band-185.gz"],
-        186:["level-186.gz"],187:["band-187.gz"],188:["../../../../d13_durfee13/product_w16/level-ge188.gz"],
+        186:["level-186.gz"],187:["band-187.gz"],188:["level-ge188.gz"],
     }
-    paths = [HERE/name for n,names in native.items() if n<=order for name in names]
-    mixed = [HERE/"mixed183a.jsonl.gz"] if order>=183 else []
+    paths = [ARCHIVES/name for n,names in native.items() if n<=order for name in names]
+    mixed = [ARCHIVES/"mixed183a.jsonl.gz"] if order>=183 else []
     mixed.extend(path for n in range(184,min(order,187)+1)
-                 if (path:=HERE/f"extra-{n}.jsonl.gz").exists())
+                 if (path:=ARCHIVES/f"extra-{n}.jsonl.gz").exists())
     if order>=188:
-        mixed.append(HERE.parent/"../../../d13_durfee13/product_w16/extra-ge188.jsonl.gz")
+        mixed.append(ARCHIVES/"extra-ge188.jsonl.gz")
     return paths,mixed
 
 
 def read_pack():
-    with gzip.open(HERE / "packed-16.txt.gz", "rb") as stream:
+    with gzip.open(ARCHIVES / "packed-16.txt.gz", "rb") as stream:
         packed = stream.read()
-    with gzip.open(HERE.parent / "../../../d13_durfee13/product_other_widths/d13_checkpoint.json.gz", "rt") as stream:
+    with gzip.open(CHECKPOINT, "rt") as stream:
         assert sha256(packed).hexdigest() == json.load(stream)["16"]["sha256"]
     profiles = {}
     for row in packed.splitlines():
@@ -59,7 +62,7 @@ def main():
     parser.add_argument("--mixed", nargs="+", type=Path, default=[],
                         help="archives with explicitly listed ordinary signs")
     parser.add_argument("--prior-signed", type=Path,
-                        help="use the exact earlier searches in the Theorem 5.7 checkpoint")
+                        help="use the exact earlier searches in the d13_packed/ checkpoint")
     parser.add_argument("--shape", help="check one core, given as comma-separated rows")
     parser.add_argument("--incidence-only", action="store_true",
                         help="count containment only, omitting the arithmetic replays")
@@ -107,9 +110,9 @@ def main():
                         seen.add(key)
     if args.prior_signed:
         keys=list(profiles)
-        with gzip.open(HERE.parent/"../../../d13_durfee13/product_other_widths/d13_checkpoint.json.gz","rt") as stream:
+        with gzip.open(CHECKPOINT,"rt") as stream:
             blocks=json.load(stream)["16"]["blocks"]
-        with gzip.open(HERE/"packed-16.txt.gz","rb") as stream:
+        with gzip.open(ARCHIVES/"packed-16.txt.gz","rb") as stream:
             rows=stream.readlines()
         for block in blocks:
             needed=[i for i in block["passed"] if keys[i] in eligible and keys[i] not in seen]
@@ -127,7 +130,7 @@ def main():
                     subprocess.run(cmd,env=env,check=True)
                     assert not dst.read_bytes()
             if needed:
-                print("earlier Theorem 5.7 decisions",block["name"],len(needed))
+                print("earlier checkpoint decisions",block["name"],len(needed))
                 seen.update(keys[i] for i in needed)
     tableau_shapes = set()
     for path in args.tableau:
@@ -135,9 +138,8 @@ def main():
             with (gzip.open(path,"rt") if path.suffix==".gz" else path.open()) as stream:
                 src=tuple(json.load(stream)["source"])
         else:
-            sys.path.insert(0,str(HERE.parent/"../../tableau_exit"))
-            from verify import check
-            src=check(path,16)
+            sys.exit("--tableau replays one of the two width-16 tableau exits, which this archive does not hold; "
+                     "the type certificates cover every core without them (use --incidence-only to count one)")
         assert src not in tableau_shapes
         tableau_shapes.add(src)
     missing = Counter(profiles[key] for key in profiles.keys()-seen)

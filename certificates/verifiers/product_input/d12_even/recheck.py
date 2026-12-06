@@ -1,4 +1,5 @@
 """Replay each mixed certificate exactly and compare its type with the sieve output."""
+import gzip
 import json
 import sys
 from fractions import Fraction as Q
@@ -27,7 +28,8 @@ def verify(z,terms):
 def replay(src,cert):
     expected={tuple(map(int,l.split())) for l in src.read_text().splitlines()}
     seen=set()
-    for line in cert.read_text().splitlines():
+    text=gzip.open(cert,'rt').read() if cert.suffix=='.gz' else cert.read_text()
+    for line in text.splitlines():
         z,t=json.loads(line)
         z=tuple(z)
         assert z in expected and z not in seen

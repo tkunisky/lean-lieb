@@ -1,7 +1,7 @@
 --- corners.cpp
 +++ lazycorner.cpp
 @@ -1,6 +1,6 @@
- // The canonical one-corner signs of 0220 from the one-hole formula of 0325.
+ // The canonical one-corner signs, from the one-hole formula for a full Pieri swap.
  #define main local_price_main
 -#include "local.cpp"
 +#include "quicklocal.cpp"

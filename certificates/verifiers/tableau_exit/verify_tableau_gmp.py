@@ -1,4 +1,4 @@
-"""Replay each cut as integer products of Theorem 5.7 Vandermonde minors and check zero trace."""
+"""Replay each cut as integer products of the Vandermonde minors of pieri_audit.py and check zero trace."""
 import argparse,ctypes as C
 from fractions import Fraction
 from math import prod

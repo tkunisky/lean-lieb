@@ -1,4 +1,4 @@
-// Independent determinant replay, with the Vandermonde minors supplied by Theorem 5.7's formula.
+// Independent determinant replay, with the Vandermonde minors supplied by the formula of pieri_audit.py.
 #include <gmpxx.h>
 #include <cstdint>
 #include <vector>

@@ -1,4 +1,4 @@
-"""Replay specified packed masks with the independent exact formulas in Theorem 5.7 and Theorem 5.7."""
+"""Replay specified packed masks with the independent exact formulas in core_signed/ and d12_even/."""
 import argparse
 from fractions import Fraction
 import gzip

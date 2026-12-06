@@ -17,7 +17,7 @@ p.add_argument('--replay',type=Path,help='signed_prices executable')
 p.add_argument('--before172',action='store_true',help='reconstruct the checkpoint preceding the order-172 tests')
 args=p.parse_args()
 raw=args.packed.read_bytes()
-with gzip.open(here/'checkpoint.json.gz','rt') as stream:
+with gzip.open(here.parents[2]/'d13_durfee13'/'product_other_widths'/'d13_checkpoint.json.gz','rt') as stream:
     data=json.load(stream)[str(args.width)]
 assert hashlib.sha256(raw).hexdigest()==data['sha256']
 lines=raw.splitlines(keepends=True)

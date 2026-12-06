@@ -7,6 +7,8 @@ from math import comb,prod
 from functools import lru_cache
 
 here=Path(__file__).resolve().parent
+sys.path.insert(0,str(here.parent))
+from archives import text
 hook=runpy.run_path(str(here.parent/'d10_hooks/check.py'))
 marked=runpy.run_path(str(here.parent/'d10_marked/fast.py'))['moments']
 
@@ -24,7 +26,7 @@ def row(q,s):
 
 def verify(q):
     assert [i for i in range(2,q+1,2) if hook['ratio'](q,10,i)>1]==[q]
-    cert={tuple(z):[(k,F(w)) for k,w in x] for z,x in map(json.loads,(here/f'marked-{q}.jsonl').read_text().splitlines())}
+    cert={tuple(z):[(k,F(w)) for k,w in x] for z,x in map(json.loads,text(f'd11_product/d11_w{q}_marked.jsonl.gz').splitlines())}
     prices=hook['budgets'](q,10)
     count=0
     unresolved=[]
@@ -43,7 +45,7 @@ def verify(q):
     expected={12:802,14:0}
     assert len(unresolved)==expected[q]
     if q==12:
-        residual={tuple(z) for z,terms in map(json.loads,(here/'parity-12.jsonl').read_text().splitlines())}
+        residual={tuple(z) for z,terms in map(json.loads,text('d11_product/d11_w12_parity.jsonl.gz').splitlines())}
         assert residual==set(unresolved)
     print('width',q,'negative full sectors',count,'after hook and marked bounds',len(unresolved),flush=True)
     return unresolved

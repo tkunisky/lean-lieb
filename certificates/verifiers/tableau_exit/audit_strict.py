@@ -1,6 +1,6 @@
 """Audit the integer-weight certificates, without Sage or an optimizer.
 
-Expand the independent Theorem 5.7 determinant by multilinearity in its rows.
+Expand the determinant of pieri_audit.py by multilinearity in its rows.
 All calculations, including the bounds for the normalized weights, use integers.
 """
 from collections import defaultdict

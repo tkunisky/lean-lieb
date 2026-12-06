@@ -1,4 +1,4 @@
-// Replay Theorem 5.7 pairwise rank prices. A common integer denominator avoids
+// Replay pairwise rank prices. A common integer denominator avoids
 // rational reductions inside the loop over marked strips at one sector.
 #include <gmpxx.h>
 #include <algorithm>
@@ -57,7 +57,7 @@ struct Checker {
         }
     }
     bool verify(bool reduced,const std::vector<Q>* extra=nullptr){
-        // Confirmed by the independent proper-size tests in Theorem 5.7.
+        // Confirmed by independent proper-size tests.
         static const int caps[5][4]={{1,4,7,13},{1,3,5,9},{1,3,5,7},{1,3,4,6},{1,2,4,6}};
         int cap=reduced && maxDegree>0 && maxDegree<=4?caps[(q-15)/2][maxDegree-1]:q;
         Z priceDen=1;

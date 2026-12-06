@@ -1,11 +1,11 @@
-"""Verify one-box residual signs by the two subset expansions of Theorem 5.7."""
+"""Verify one-box residual signs by the two subset expansions of core_residual/."""
 import json,sys
 from functools import lru_cache
 from fractions import Fraction as F
 from itertools import combinations
 from math import comb,prod,gcd
 from pathlib import Path
-from check import here,subs,hook
+from check import here,subs,hook,text
 sys.path.insert(0,str(here.parent/'core_pieri'))
 from table import factors,additions
 
@@ -18,7 +18,7 @@ def vand(s):
 
 @lru_cache(150000)
 def weights(s):
-    # Expand the determinant in Theorem 5.7 by rows, before summing the target masses.
+    # Expand the determinant of core_residual/ by rows, before summing the target masses.
     i=len(s)
     denom=vand(s)*prod(range(p-i+1,p+1))
     out=[]
@@ -90,7 +90,7 @@ def verify(z,terms):
     return len(S),min(H[1:])
 
 if __name__=='__main__':
-    records=[(tuple(z),ts) for z,ts in map(json.loads,(here/'parity-12.jsonl').read_text().splitlines())]
+    records=[(tuple(z),ts) for z,ts in map(json.loads,text('d11_product/d11_w12_parity.jsonl.gz').splitlines())]
     assert len(records)==len(dict(records))==802
     if len(sys.argv)>1:records=records[int(sys.argv[1]):int(sys.argv[2])]
     least=None;count=0

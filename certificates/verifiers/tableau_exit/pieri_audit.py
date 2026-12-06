@@ -144,7 +144,7 @@ def bareiss_det(M):
 
 
 def scalar_a(b, nu, mark_cells_, p):
-    """a_nu(J) by the 0115 determinant."""
+    """a_nu(J) by the marked-swap determinant (equation (16) of the paper)."""
     b = tuple(b)
     added = []
     for i, row in enumerate(nu):

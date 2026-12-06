@@ -1,7 +1,7 @@
 """Standalone exact verifier for all width-16 packed restricted types with N(z) >= 188.
 
 Checks:
-1. SHA-256 of ../../../d13_durfee13/product_w16/packed-16.txt.gz matches ../../../d13_durfee13/product_other_widths/d13_checkpoint.json.gz.
+1. SHA-256 of d13_durfee13/product_w16/packed-16.txt.gz matches d13_durfee13/product_other_widths/d13_checkpoint.json.gz.
 2. Extracts all packed width-16 types with N(z) = 172 + sum(h[13:]) >= 188
    (115 at order 188, 53 at 189, 48 at 190, 0 at 191..208; 216 total).
 3. Verifies exact partition into 213 types in level-ge188.gz + 3 types in extra-ge188.jsonl.gz.
@@ -20,13 +20,15 @@ import time
 
 HERE = Path(__file__).resolve().parent
 WIKI = HERE.parent
+CERTIFICATES = HERE.parents[2]
+ARCHIVES = CERTIFICATES / "d13_durfee13" / "product_w16"
 
 
 def main():
     t0 = time.monotonic()
-    with gzip.open(WIKI / "../../../d13_durfee13/product_w16/packed-16.txt.gz", "rb") as stream:
+    with gzip.open(ARCHIVES / "packed-16.txt.gz", "rb") as stream:
         packed = stream.read()
-    with gzip.open(WIKI / "../../../d13_durfee13/product_other_widths/d13_checkpoint.json.gz", "rt") as stream:
+    with gzip.open(CERTIFICATES / "d13_durfee13" / "product_other_widths" / "d13_checkpoint.json.gz", "rt") as stream:
         expected_sha = json.load(stream)["16"]["sha256"]
     got_sha = sha256(packed).hexdigest()
     assert got_sha == expected_sha, f"SHA mismatch: {got_sha} != {expected_sha}"
@@ -48,7 +50,7 @@ def main():
     print("Width-16 packed types with N(z) >= 188 by minimum order:", sorted(order_counts.items()))
     assert len(ge188_by_key) == 216
 
-    with gzip.open(HERE / "level-ge188.gz", "rb") as stream:
+    with gzip.open(ARCHIVES / "level-ge188.gz", "rb") as stream:
         signed_bytes = stream.read()
     signed_keys = set()
     signed_terms = 0
@@ -82,7 +84,7 @@ def main():
         print("C++ exact GMP replay:", res.stdout.decode().strip())
 
     res2 = subprocess.run(
-        [sys.executable, str(WIKI / "d13_packed/mixed_height.py"), str(HERE / "miss-ge188.txt"), str(HERE / "extra-ge188.jsonl.gz"), "--replay"],
+        [sys.executable, str(WIKI / "d13_packed/mixed_height.py"), str(HERE / "miss-ge188.txt"), str(ARCHIVES / "extra-ge188.jsonl.gz"), "--replay"],
         capture_output=True,
         text=True,
         check=True,

@@ -1,4 +1,4 @@
-"""Run the GMP prefix verifier of Theorem 5.7 at height thirteen."""
+"""Run the GMP prefix verifier of d12_even/ at height thirteen."""
 from pathlib import Path
 import argparse
 import subprocess

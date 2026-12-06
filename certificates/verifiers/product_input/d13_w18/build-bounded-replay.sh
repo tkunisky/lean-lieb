@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the upper-bound verifier of Theorem 5.7 for width 18, retaining GMP for the gap.
+# Build the upper-bound verifier of d13_w16/ for width 18, retaining GMP for the gap.
 set -euo pipefail
 out=$(realpath -m "$1")
 here=$(cd "$(dirname "$0")" && pwd)

@@ -4,6 +4,9 @@ from itertools import combinations,product
 from math import comb,prod
 from pathlib import Path
 import json
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from archives import text
 
 
 def marked(q,S,k):
@@ -15,7 +18,7 @@ def marked(q,S,k):
     return F(value,comb(q,k))
 
 
-for shape,terms in json.loads(Path(__file__).with_name('height-ten.json').read_text()):
+for shape,terms in json.loads(text('d08_10_product/d10_w10_types.json.gz')):
     q,r=10,9
     weights=[(k,F(w)) for k,w in terms]
     assert all(w>0 and 0<k<q for k,w in weights)

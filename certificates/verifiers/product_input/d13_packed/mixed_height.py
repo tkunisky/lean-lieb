@@ -1,4 +1,4 @@
-"""Use the shared, marked and residual functionals of Theorem 5.7 at strip height thirteen."""
+"""Use the shared, marked and residual functionals of d12_even/ at strip height thirteen."""
 import argparse
 from fractions import Fraction as F
 from functools import lru_cache
