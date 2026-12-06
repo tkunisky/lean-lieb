@@ -15,7 +15,7 @@ For a complex Hermitian positive semidefinite matrix $A \in \mathbb{C}^{n \times
 
 $$I_\lambda(A) = \frac{1}{\chi^\lambda(e)} \sum_{\sigma \in S_n} \chi^\lambda(\sigma) \prod_{i=1}^n A_{i,\sigma(i)}, \qquad \mathrm{per}(A) = \sum_{\sigma \in S_n} \prod_{i=1}^n A_{i,\sigma(i)}.$$
 
-Let $\delta(\lambda) = \max\{i \ge 1 : \lambda_i \ge i\}$ denote the Durfee rank of $\lambda$.
+Let $\delta(\lambda) = \max\lbrace i \ge 1 : \lambda_i \ge i \rbrace$ denote the Durfee rank of $\lambda$.
 
 ### Proved end-to-end inside the Lean 4 kernel
 
@@ -160,7 +160,7 @@ python3 certificates/verifiers/verify_all.py --check-manifest
 # Run the independent exact Python/Bareiss verifier on a cross-milestone sample (~15 s)
 python3 certificates/verifiers/verify_all.py --sample-tableau
 
-# Replay all 162 strict weak exits (n = 203..211) with the exact C++/GMP kernel (~2 min)
+# Replay all 162 strict weak exits (n = 203..211) with the exact C++/GMP kernel (~7 min)
 python3 certificates/verifiers/verify_all.py --tableau-gmp
 ```
 
