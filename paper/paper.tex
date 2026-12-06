@@ -108,10 +108,12 @@
 
 \title{Lieb's permanental dominance conjecture for immanants of all sufficiently large orders}
 \author{}
-\date{December 5, 2026\vspace{1em}}
+\date{\today\vspace{1em}}
 
 \begin{document}
 
+% The title and contents pages carry no page number; numbering starts at the introduction.
+\hypersetup{pageanchor=false}
 \begin{titlepage}
 \maketitle
 \thispagestyle{empty}
@@ -138,14 +140,17 @@ We include a full Lean 4 formalization of the $n \geq n_1 = 10^{132}$ result, of
 
 \newpage
 \tableofcontents
+\thispagestyle{empty}
 \newpage
+\setcounter{page}{1}
+\hypersetup{pageanchor=true}
 
 \section{Introduction}
 \label{sec:intro}
 
 \subsection{Lieb's conjecture and prior work}
 
-Let $n \ge 1$ be an integer, let $H \le S_n$ be a subgroup of the symmetric group $S_n$, let $\Irr(H)$ denote the irreducible complex characters of $H$, and let $\chi \in \Irr(H)$ be $\chi: H \to \CC$ such a character.
+Let $n \ge 1$ be an integer, let $H \le S_n$ be a subgroup of the symmetric group $S_n$, let $\Irr(H)$ denote the irreducible complex characters of $H$, and let $\chi \colon H \to \CC$ with $\chi \in \Irr(H)$ be such a character.
 For a matrix $A = (A_{ij})_{i,j=1}^n \in \CC^{n \times n}$, the \emph{normalized generalized matrix function} associated to $(H, \chi)$ is
 \begin{equation}
   \label{eq:def-I}
@@ -170,7 +175,7 @@ In 1966, Lieb conjectured that the permanent is the largest of them~\cite{Lieb-1
 In this paper we study the \emph{ordinary} case $H = S_n$, in which case the generalized matrix functions are called \emph{immanants}.
 Irreducible complex characters of $S_n$ (and their associated irreducible representations) are indexed by partitions $\lambda \vdash n$, often viewed as Young diagrams.
 We write $\lambda = (\lambda_1 \geq \cdots \geq \lambda_h)$ and call $\ell(\lambda) \colonequals h$ the \emph{height} and $n$ the \emph{order} of the partition $\lambda$.
-The \emph{Durfee rank} of a partition, which we denote $\delta(\lambda)$, is the side length of the largest square that can fit in the top left corner of the associated Young diagram (the square itself is most often called the \emph{Durfee square}, but the rank sometimes called the \emph{Durfee size} or \emph{Frobenius rank}):
+The \emph{Durfee rank} of a partition, which we denote $\delta(\lambda)$, is the side length of the largest square that can fit in the top left corner of the associated Young diagram (the square itself is most often called the \emph{Durfee square}, but the rank is sometimes called the \emph{Durfee size} or \emph{Frobenius rank}):
 \[
   \delta(\lambda) \colonequals \max\{i \ge 1 : \lambda_i \ge i\}
   \qquad (\text{with }\delta(\emptyset) = 0).
@@ -311,7 +316,7 @@ Dominance at $\mu$ follows at once, since the right-hand side is at most $\per(A
 Peeling reduces a shape of Durfee rank $d$ to its core $\mu$, which has exactly $d$ rows, all of length at least $d$.
 The first-row height drop, when it applies, is an exit from $\mu$ onto shapes of height less than $d$.
 These have Durfee rank less than $d$, so the induction hypothesis covers them.
-Recall from~\eqref{eq:bounded-box} that the height drop applies to every core with $\mu_1 \ge C_*(d - 1)$, where $C_* = 4.0752\ldots < \frac{1019}{250}$ is the linear width-to-height constant of Theorem~\ref{thm:width-drop}(b); this leaves only the finitely many cores with $d \le \mu_1 < C_*(d - 1)$ at each rank $d$.
+Recall that the height drop applies to every core with $\mu_1 \ge C_*(d - 1)$, where $C_* = 4.0752\ldots < \frac{1019}{250}$ is the linear width-to-height constant of Theorem~\ref{thm:width-drop}(b); this leaves only the finitely many cores with $d \le \mu_1 < C_*(d - 1)$ at each rank $d$.
 Theorem~\ref{thm:durfee} thus reduces to finding an exit from each of these finitely many cores for $d \le 13$.
 
 A weaker certificate suffices at a partition that maximizes the immanant.
@@ -321,7 +326,7 @@ A \emph{weak exit} therefore asks only that at least one such $\nu$ is already c
 We use weak exits, which are easier to identify, for some cores of Durfee rank $14$.
 
 The exits come in three tiers.
-In the first, the height drop is certified by the binomial inequality~\eqref{eq:0189-test} of Theorem~\ref{thm:width-drop}(a), which involves only the height $h$ of the core and its first two row lengths $\mu_1 \ge \mu_2$.
+In the first, the height drop is certified by the binomial inequality~\eqref{eq:binomial-test} of Theorem~\ref{thm:width-drop}(a), which involves only the height $h$ of the core and its first two row lengths $\mu_1 \ge \mu_2$.
 For $h \le 6$ every core satisfies it.
 This proves dominance for $\delta(\lambda) \le 6$, and hence for $n \le 48$, with no further input.
 
@@ -373,7 +378,7 @@ If the combination has a negative coefficient only at the core $\mu$, it rearran
 
     \node[box=corange] (sym7) at (4.15, -2.35)
       {\textbf{Symbolic Closure (Section~\ref{sec:sym-seven})}\\
-      Binomial test~\eqref{eq:0189-test} closes $\delta(\lambda) \le 6$ ($n \le 48$)\\
+      Binomial test~\eqref{eq:binomial-test} closes $\delta(\lambda) \le 6$ ($n \le 48$)\\
       Product bound $qE_1 \ge E_q$ repairs $q \in \{8, 10\}$ at $h = 7$\\
       Yields $\delta(\lambda) \le 7$ and $n \le 63$};
 
@@ -384,7 +389,7 @@ If the combination has a negative coefficient only at the core $\mu$, it rearran
 
     \node[box=cpurple, fill=cpurple!18] (thmSmall) at (4.15, -6.55)
       {\textbf{Theorem~\ref{thm:small-order}: Small order ($n \le 211$)}\\
-      Additional rank-$14$ core exits (strict and weak)};
+      Additional rank-$14$ core exits (strong and weak)};
 
     \draw[arr] (-4.15, 0 |- bbox.south) -- (analytic.north);
     \draw[arr] (analytic.south) -- (engine.north);
@@ -592,7 +597,7 @@ To bound the width $\lambda_1$ of a core, we cut off the first row $q = \lambda_
   \begin{enumerate}[label=(\alph*), leftmargin=2em]
     \item \emph{(Binomial criterion)} If $K = 0$ or
     \begin{equation}
-      \label{eq:0189-test}
+      \label{eq:binomial-test}
       \binom{r + K - 1}{K}\binom{q + b - 2}{K}
       \le \binom{q}{K}\binom{r + 2q + b - 2}{K},
     \end{equation}
@@ -600,7 +605,7 @@ To bound the width $\lambda_1$ of a core, we cut off the first row $q = \lambda_
     \[
       I_\lambda(A) \le \sum_{\nu} w_\nu I_\nu(A).
     \]
-    \item \emph{(Sharp linear width constant)} Condition~\eqref{eq:0189-test} holds for all $b \le q$ whenever $q \ge C_* r$ (in particular, whenever $250 q \ge 1019 r$), where $C_* = 4.0752057\ldots$ is the unique root in $(1, \infty)$ of
+    \item \emph{(Sharp linear width constant)} Condition~\eqref{eq:binomial-test} holds for all $b \le q$ whenever $q \ge C_* r$ (in particular, whenever $250 q \ge 1019 r$), where $C_* = 4.0752057\ldots$ is the unique root in $(1, \infty)$ of
     \[
       (1 + a)\log(1 + a) - a\log a + 2\log 2 - (3 + a)\log(3 + a) + (2 + a)\log(2 + a) = 0
       \qquad (a = 1/C_*).
@@ -707,7 +712,7 @@ For $b \ge 2$ and $0 \le i \le b - 1$, the ratio
   = \frac{r + i}{r + 2q + b - 2 - i}\cdot\left(1 + \frac{b - 2}{q - i}\right)
 \]
 is strictly increasing in $i$, so $i \mapsto R_i$ is strictly log-convex on $\{0, \dots, b\}$.
-Hence $\max_{0 \le i \le K} R_i = \max(R_0, R_K) = \max(1, R_K)$, so~\eqref{eq:0189-test} ($R_K \le 1$) guarantees $\Lambda_Z(r) \ge \Lambda_Z(-q)$ for every $Z$, proving~(a).
+Hence $\max_{0 \le i \le K} R_i = \max(R_0, R_K) = \max(1, R_K)$, so~\eqref{eq:binomial-test} ($R_K \le 1$) guarantees $\Lambda_Z(r) \ge \Lambda_Z(-q)$ for every $Z$, proving~(a).
 
 \emph{Step~4 (Integral comparison and the sharp width constant: proof of~(b)).}
 Since $\frac{q + b - 2 - s}{r + 2q + b - 2 - s} = 1 - \frac{r + q}{r + 2q + b - 2 - s}$ increases in $b$, it suffices to verify $R_b \le 1$ at $b = q$ (by log-convexity, $R_q \le 1$ implies $R_K \le 1$ for either parity of $q$).
@@ -1605,7 +1610,7 @@ By diagonal scaling, we may assume $A = A_{\mathrm{corr}} = I_n + E$ is a correl
 Fix once and for all the subdiagram box parameters $(W_{\mathrm{sub}}, H_{\mathrm{sub}}) \colonequals (\frac{1019}{250\sqrt{0.99}}, \frac{1}{\sqrt{0.99}})$, so Theorem~\ref{thm:derangement} supplies fixed absolute constants $c_{\mathrm{eff}}, C_{\mathrm{der}} > 0$ applicable to every subdiagram $\beta \subseteq \lambda$ of size $N \ge 0.99\, n$ (including $\beta = \lambda$ at $N = n$); all implied $O(\cdot)$ constants below are absolute.
 
 \emph{Step~1 (Bounded box and permanent window).}
-By the bounded-box reduction~\eqref{eq:sharp-box} (Section~\ref{sec:bounded-box}), there is a violating partition $\lambda \vdash n$ with $h = \ell(\lambda) \le \sqrt{n}$, $\lambda_h \ge h$, and $\lambda_1 < C_* \sqrt{n} < \frac{1019}{250}\sqrt{n}$.
+By the bounded-box reduction of Section~\ref{sec:bounded-box}, run with the sharp constant $C_*$ of Theorem~\ref{thm:width-drop}(b) in place of $\frac{1019}{250}$ in~\eqref{eq:sharp-box}, there is a violating partition $\lambda \vdash n$ with $h = \ell(\lambda) \le \sqrt{n}$, $\lambda_h \ge h$, and $\lambda_1 < C_* \sqrt{n} < \frac{1019}{250}\sqrt{n}$.
 By Theorem~\ref{thm:perm-cap} (with $C_{\mathrm{box}} = \frac{1019}{250}$ and $C = 1$) and Corollary~\ref{cor:frob-window}, for all sufficiently large $n$ we have
 \begin{align*}
   c_0\, n^{1/3} &< P < \sqrt{n}\log n, \\
@@ -1846,8 +1851,8 @@ For $2 \le d \le 7$, pure peeling replaces $\lambda$ by a $d$-row core $\mu$ wit
 Because any partition $\nu$ of height $\ell(\nu) < d$ automatically satisfies $\delta(\nu) \le \ell(\nu) < d$, it suffices to prove a first-row height drop $I_\mu(A) \le \sum_\nu w_\nu I_\nu(A)$ onto height $< d$ for every core $\mu$ of height $h = r + 1 \in \{2, \dots, 7\}$ and first row $q = \mu_1 \ge h$.
 
 \begin{lemma}[Heights $2$ through $6$ and all non-exceptional widths at height $7$]
-  \label{lem:raw-0189}\thmleanfntwo{Lieb/Durfee/HeightDropSeven.lean}{Lieb.Durfee.binomial\_test\_of\_le\_five}{Lieb.Durfee.binomial\_test\_of\_six\_not\_exc}
-  The binomial criterion~\eqref{eq:0189-test} holds for:
+  \label{lem:raw-binomial}\thmleanfntwo{Lieb/Durfee/HeightDropSeven.lean}{Lieb.Durfee.binomial\_test\_of\_le\_five}{Lieb.Durfee.binomial\_test\_of\_six\_not\_exc}
+  The binomial criterion~\eqref{eq:binomial-test} holds for:
   \begin{enumerate}[label=(\alph*), leftmargin=2em]
     \item every $r \in \{1, 2, 3, 4, 5\}$, every $q \ge r + 1$, and every $b \le q$;
     \item $r = 6$, every $q \ge 7$, and every $b \le q$, except the two pairs $(q, b) = (8, 8)$ and $(q, b) = (10, 10)$.
@@ -1866,7 +1871,7 @@ For $r = 6$ and $q \in \{8, 10\}$ (both even), whenever $b \le q - 1$ we have $K
 \]
 \end{proof}
 
-Lemma~\ref{lem:raw-0189}(a) already establishes dominance for $\delta(\lambda) \le 6$ (and $n \le 48$) with zero corrections.
+Lemma~\ref{lem:raw-binomial}(a) already establishes dominance for $\delta(\lambda) \le 6$ (and $n \le 48$) with zero corrections.
 To cover the two remaining pairs $(q, b) \in \{(8, 8), (10, 10)\}$ at $r = 6$, we use a rank-based contraction inequality on product inputs (equivalent to the Schmidt-number fidelity bound~\cite{TH-2000-SchmidtNumberDensityMatrices}).
 
 \begin{lemma}[Product contraction bound $E_q \le q E_1$]
@@ -1895,9 +1900,9 @@ Summing over the remaining indices and averaging over $q$-matchings gives $\lang
 \end{theorem}
 
 \begin{proof}
-By strong induction on $d = \delta(\lambda) \le 7$, pure peeling (Theorem~\ref{thm:pure-peeling}), and Lemma~\ref{lem:raw-0189}, it remains only to verify the first-row height drop onto height $\le 6$ for $r = 6$ and cores $(q, \beta)$ with $(q, b) \in \{(8, 8), (10, 10)\}$.
+By strong induction on $d = \delta(\lambda) \le 7$, pure peeling (Theorem~\ref{thm:pure-peeling}), and Lemma~\ref{lem:raw-binomial}, it remains only to verify the first-row height drop onto height $\le 6$ for $r = 6$ and cores $(q, \beta)$ with $(q, b) \in \{(8, 8), (10, 10)\}$.
 As in Step~2 of the proof of Theorem~\ref{thm:width-drop}, we confine the $q$ short Gram vectors to their $q$-dimensional span $S \cong \CC^q$ and decompose $\SSch_\beta V$ into restricted long types $\gamma \subseteq (q^6)$ of size $t = |\gamma|$.
-Since $R_{q - 2} < 1$ at $(r, q, b) \in \{(6, 8, 8), (6, 10, 10)\}$ (from the proof of Lemma~\ref{lem:raw-0189}), log-convexity of $i \mapsto R_i$ (Step~3 of Theorem~\ref{thm:width-drop}) implies $R_i < 1$ for every even $i < q$.
+Since $R_{q - 2} < 1$ at $(r, q, b) \in \{(6, 8, 8), (6, 10, 10)\}$ (from the proof of Lemma~\ref{lem:raw-binomial}), log-convexity of $i \mapsto R_i$ (Step~3 of Theorem~\ref{thm:width-drop}) implies $R_i < 1$ for every even $2 \le i < q$.
 Hence a restricted type $\gamma \subseteq (q^6)$ can have a negative uncorrected eigenvalue in $(F_6^{\gamma, q} - F_{-q}^{\gamma, q})^\Gamma$ only on a full removal $Z$ of size $i = q$, which requires $\gamma_1 = q$ (so $t = |\gamma| \ge q$) and removes the bottom cell of each column $j \in \{1, \dots, q\}$, of content $c_j = j - \gamma'_j$.
 
 Because $\frac{q - 1 + c}{2q + 5 + c}$ increases strictly with $c$, adding a box to column $j$ of $\gamma$ lowers $c_j$ by $1$ and multiplies $\Lambda_Z(-q) / \Lambda_Z(6)$ by a factor $< 1$:
@@ -2227,10 +2232,11 @@ We sketch how the two certificate families combine to climb the ladder from $\de
 
 \begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em]
   \item \emph{Product-input restricted-type price archives (Durfee ranks $8$--$13$, plus two rank-$14$ width classes):}
-  For a fixed core height $h = r + 1$ and first-row width $q$ with $h \le q < C_* r$, Theorem~\ref{thm:width-drop}(a) already covers every core satisfying~\eqref{eq:0189-test}.
+  For a fixed core height $h = r + 1$ and first-row width $q$ with $h \le q < C_* r$, Theorem~\ref{thm:width-drop}(a) already covers every core satisfying~\eqref{eq:binomial-test}.
   For each remaining width $q$, a prefix/one-box screen prunes all restricted types $\gamma \subseteq (q^r)$ that pass the uncorrected test~\eqref{eq:mixed-eval} directly, leaving a finite packed list of failing types.
-  At Durfee ranks $8$--$10$ (\code{d08\_10\_product/}), combining the pairwise marked rank bound $\mathcal{V}_q \le \binom{q}{k}\mathcal{V}_k$ of Theorem~\ref{thm:price-sound}(ii) with $G_J \ge 0$ yields a hook-product contraction bound on the central averages $E_q$ and $E_k$ that covers all $628{,}976$ failing strips, while the $3$ remaining width-$10$ types are covered directly by the family~(ii) columns.
-  At Durfee ranks $11$--$13$ (\code{d11\_product/}, \code{d12\_product/}, \code{d13\_durfee13/}) and for the rank-$14$ width-$21$ class, an exact rational certificate for each failing type lists nonnegative multipliers (``prices'') on the valid columns of Theorem~\ref{thm:price-sound}(i)--(iii) (shared Schmidt-rank hook budgets, pairwise marked rank bounds, and signed residual comparisons on marks of size up to $3$) whose weighted sum makes every mixed sector eigenvalue nonnegative.
+  At Durfee ranks $8$--$10$ (\code{d08\_10\_product/}), combining the pairwise marked rank bound $\mathcal{V}_q \le \binom{q}{k}\mathcal{V}_k$ of Theorem~\ref{thm:price-sound}(ii) with $G_J \ge 0$ yields a hook-product contraction bound on the central averages $E_q$ and $E_k$ that closes $48{,}825$ failing strips with no archive, leaving only $3$ width-$10$ types covered directly by family~(ii) columns.
+  The same hook-product bound closes all non-raw widths $q \ge 16$ at Durfee rank $11$ ($628{,}976$ strips across even widths $16$--$26$, no archive), while prefix screens with the hook budgets of Theorem~\ref{thm:price-sound}(i) close even widths $24$--$30$ at rank $12$ and $22$--$34$ at rank $13$, and a one-box screen with the rank bound of Theorem~\ref{thm:price-sound}(ii) closes width $21$ at rank $13$ (no archive).
+  For the remaining widths at Durfee ranks $11$--$13$ (\code{d11\_product/}, \code{d12\_product/}, \code{d13\_durfee13/}) and for the rank-$14$ width-$21$ class, an exact rational certificate for each surviving type lists nonnegative multipliers (``prices'') on the valid columns of Theorem~\ref{thm:price-sound}(i)--(iii) (shared Schmidt-rank hook budgets, pairwise marked rank bounds, and signed residual comparisons on marks of size up to $3$) whose weighted sum makes every mixed sector eigenvalue nonnegative.
   Because the check depends only on the restricted type $\gamma \subseteq (q^r)$, certifying all packed types at width $q$ proves the height drop for every core of height $h$ and width $q$ at \emph{every} order $n$.
   This covers all widths for $8 \le \delta(\lambda) \le 12$ ($n \le 168$), all widths at $\delta(\lambda) = 13$ other than $q = 14$ (including $38{,}812$ packed types at width $16$ in \code{product\_w16/} and $11{,}250$ types at width $18$ in \code{product\_w18/}), and at rank $14$ the two classes needed through $n \le 211$: the short-second-row one-box screen at odd widths $q \in \{15, 17, 19, 21\}$ ($b < q$) and the width-$21$ pairwise marked-rank price archive ($23{,}284$ types, $5{,}690{,}558$ sectors, in \code{d14\_w21\_rank\_prices.txt.gz}).
 
@@ -2238,7 +2244,7 @@ We sketch how the two certificate families combine to climb the ladder from $\de
   On narrow near-squares where product-input prices grow prohibitively large, we instead assemble explicit nonnegative rational or integer combinations of horizontal marked swaps, vertical marked swaps, and pure peelings, verified directly via the closed-form determinant~\eqref{eq:marked-swap-det} and Theorem~\ref{thm:tableau-sound}.
   Twelve strong tableau exits (\code{d13\_durfee13/tableau\_w14/}) cover all non-raw width-$14$ cores $(14^u, 13^{13-u})$ ($2 \le u \le 13$) at rank $13$, completing Theorem~\ref{thm:durfee} for all $\delta(\lambda) \le 13$ and hence all $n \le 195$.
   At orders $196 \le n \le 211$, every partition has $\delta(\lambda) \le 14$ (since $15^2 = 225 > 211$), so pure peeling reduces every counterexample to a $14$-row core.
-  Across orders $196$--$211$, there are $683$ rank-$14$ cores: $440$ pass the raw binomial test~\eqref{eq:0189-test}, $68$ fall into the short-second-row or width-$21$ classes above, and the remaining $175$ have explicit exact tableau exits: $9$ strong exits at orders $196$--$201$ (\code{tableau\_strong\_196\_201/}, starting with $(14^{14})$), and $166$ weak exits at orders $202$--$211$ (\code{tableau\_weak\_202\_211/}, requiring only a single strictly positive output at rank $\le 13$ or peeling to a covered core, by Theorem~\ref{thm:tableau-sound}(c)).
+  Across orders $196$--$211$, there are $683$ rank-$14$ cores: $440$ pass the raw binomial test~\eqref{eq:binomial-test}, $68$ are left to the short-second-row or width-$21$ classes above, and the remaining $175$ have explicit exact tableau exits (among them two cores that also lie in those classes, $(15, 14^{13})$ and $(17, 16, 14^{12})$): $9$ strong exits at orders $196$--$201$ (\code{tableau\_strong\_196\_201/}, starting with $(14^{14})$), and $166$ weak exits at orders $202$--$211$ (\code{tableau\_weak\_202\_211/}, requiring only a single strictly positive output at rank $\le 13$ or peeling to a covered core, by Theorem~\ref{thm:tableau-sound}(c)).
   This completes Theorem~\ref{thm:small-order}.
 \end{enumerate}
 
@@ -2250,13 +2256,13 @@ We sketch how the two certificate families combine to climb the ladder from $\de
     \toprule
     \textbf{Milestone} & \textbf{Orders covered} & \textbf{Method, certificate scale, and archive path} \\
     \midrule
-    $\delta(\lambda) \le 6$ & $n \le 48$ & Raw binomial criterion~\eqref{eq:0189-test} (zero certificates; Lean kernel) \\
+    $\delta(\lambda) \le 6$ & $n \le 48$ & Raw binomial criterion~\eqref{eq:binomial-test} (zero certificates; Lean kernel) \\
     $\delta(\lambda) \le 7$ & $n \le 63$ & Add $q E_1 \ge E_q$ on $4$ types (zero archive; Lean kernel) \\
-    $\delta(\lambda) \le 10$ & $n \le 120$ & Hook-product bound ($628{,}976$ strips) + $3$ types (\code{d08\_10\_product/}) \\
-    $\delta(\lambda) \le 11$ & $n \le 143$ & Product-input prices at widths $11$--$14$ (\code{d11\_product/}) \\
-    $\delta(\lambda) \le 12$ & $n \le 168$ & Product-input prices at even widths $12$--$22$ (\code{d12\_product/}) \\
-    $\delta(\lambda) \le 13$ & $n \le 195$ & $(13^{13})$, $q = 14$ ($12$ exits), $q = 16$ ($38{,}812$), $q = 18$ ($11{,}250$) (\code{d13\_durfee13/}) \\
-    Orders $196$--$201$ & $n \le 201$ & $(14^{14})$ + $8$ strong paired-hook exits (\code{tableau\_strong\_196\_201/}) \\
+    $\delta(\lambda) \le 10$ & $n \le 120$ & Hook-product bound ($48{,}825$ strips) + $3$ types (\code{d08\_10\_product/}) \\
+    $\delta(\lambda) \le 11$ & $n \le 143$ & Hook bound ($q \ge 16$; $628{,}976$ strips) + prices at $q \le 14$ (\code{d11\_product/}) \\
+    $\delta(\lambda) \le 12$ & $n \le 168$ & Prefix screen ($q \ge 24$) + prices at $q \le 22$ (\code{d12\_product/}) \\
+    $\delta(\lambda) \le 13$ & $n \le 195$ & Screens ($q \ge 21$) + prices/exits at $q \le 20$ (\code{d13\_durfee13/}) \\
+    Orders $196$--$201$ & $n \le 201$ & $(14^{14})$ + $8$ further strong exits (\code{tableau\_strong\_196\_201/}) \\
     Orders $202$--$211$ & $n \le 211$ & Short 2nd row + width $21$ + $166$ weak exits (\code{d14\_orders\_196\_211/}) \\
     \bottomrule
   \end{tabular}
@@ -2322,7 +2328,7 @@ Every kernel-verified theorem compiles with zero \texttt{sorry}, zero \texttt{ad
 \subsection{Certificate verification boundary for \texorpdfstring{$\delta(\lambda) \le 13$}{delta(lambda) <= 13} and \texorpdfstring{$n \le 211$}{n <= 211}}
 
 For the full large-order theorem ($n \ge 10^{132}$), Lean's kernel verifies in seconds the $212$ fixed-point ranges of \code{SharpNaruseSpike0431.lean} and $21$ spectral bands of \code{CertifiedEngine0431.lean}.
-By contrast, the $237$ rational certificate archives for $\delta(\lambda) \le 13$ and $n \le 211$ occupy $49.4$ MB compressed under \code{certificates/}; replaying the width-$18$ rank-$13$ archive takes roughly $30$ CPU minutes in compiled C++/GMP, and order-$211$ strict exits reach $14{,}309$ swap terms, making kernel reduction prohibitive.
+By contrast, the $237$ rational certificate archives for $\delta(\lambda) \le 13$ and $n \le 211$ occupy $49.4$ MB compressed under \code{certificates/}; replaying the width-$18$ rank-$13$ archive takes roughly $30$ CPU minutes in compiled C++/GMP, and order-$211$ weak exits reach $14{,}309$ swap terms, making kernel reduction prohibitive.
 Verification therefore splits into two tiers:
 \begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=2pt]
   \item Every theorem for $n \ge 10^{132}$, $\delta(\lambda) \le 7$, and $n \le 63$ is proved end-to-end inside the Lean~4 kernel with no external trust assumptions.
