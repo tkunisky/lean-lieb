@@ -11,7 +11,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Jucys–Murphy content eigenvalues, column positivity, and the `C_* = 20` estimate
 
-This file proves the representation-theoretic core of `paper/paper.tex`, the sum-of-squares form of the column inequality, and the elementary identities and the numerical estimate of the
+This file proves the representation-theoretic core of the ordinary Pieri eigenvalue formula in `paper/paper.tex`, the sum-of-squares form of the column inequality, and the elementary identities and the numerical estimate of the
 rectangle test at `C_* = 20`.
 
 It does **not** prove the compressed matching-average identity
@@ -40,9 +40,9 @@ dominance theorem of James and Liebeck.
   `γ`-isotypic part for `S_{m+1}`, `J_m` acts by `c(γ) - c(β)`.
 * `Lieb.prod_jucysMurphy_mul_eq_smul`, `Lieb.prod_content_sub_eq_prod_sdiff`: on a
   Gelfand–Tsetlin vector for a chain `β = β_t ⊂ ⋯ ⊂ β_{t+p} = ν` adding one cell at a time,
-  `∏_{j=t}^{t+p-1} (z + J_j)` acts by `∏_{x ∈ ν/β} (z + c(x))`, the numerator in `paper/paper.tex` (2).
+  `∏_{j=t}^{t+p-1} (z + J_j)` acts by `∏_{x ∈ ν/β} (z + c(x))`, the numerator in `paper/paper.tex`.
 * `Lieb.sum_star_mul_partialSwap_eq_sum_norm_sq`, `Lieb.sum_star_mul_partialSwap_nonneg`:
-  `paper/paper.tex`, the partial-swap overlap of a product tensor is a sum of squared moduli.
+  the partial-swap overlap of a product tensor is a sum of squared moduli.
 * `Lieb.mul_risingProd_eq`, `Lieb.rectF_degree_raise`, `Lieb.sub_mul_inv_fallingProd`: the
   expansion, degree-raising, and reciprocal falling factorial identities in `paper/paper.tex`.
 * `Lieb.widthDrop_bracket_lt_one`, `Lieb.widthDrop_bracket_pow_lt_one`: the final estimate

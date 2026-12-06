@@ -25,9 +25,9 @@ This module proves the soundness of finite tableau-exit certificates built from:
 * `Lieb.Durfee.IsHorizRemoval`, `Lieb.Durfee.IsHorizStrip`: horizontal removals and horizontal
   `p`-strips on Young diagrams.
 * `Lieb.Durfee.markedSwapScalar`: the exact rational marked-swap scalar `a_ν(J)` from the
-  `paper/paper.tex`/`paper/paper.tex`/`paper/paper.tex` determinant formula.
+  determinant formula in `paper/paper.tex` (Theorem 5.5(a), equation (16)).
 * `Lieb.Durfee.TableauColumn`, `Lieb.Durfee.TableauExitCert`: transparent certificate syntax
-  matching the exact rational archives in `paper/paper.tex`.
+  matching the exact rational archives under `certificates/`.
 * `Lieb.Durfee.tableauCertEntry`, `Lieb.Durfee.TableauExitStrongValid`,
   `Lieb.Durfee.TableauExitWeakValid`: exact certificate evaluation (using `sytCount`) and validity
   predicates.
@@ -537,7 +537,7 @@ instance (β ν : YoungDiagram) (p : ℕ) : Decidable (IsHorizStrip β ν p) := 
 /-- Integer content `col - row` of a cell. -/
 @[expose] def cellContZ (c : ℕ × ℕ) : ℤ := (c.2 : ℤ) - c.1
 
-/-- The rational Pieri factor `f_X(c)` in `paper/paper.tex`/`paper/paper.tex`/`paper/paper.tex`:
+/-- The rational Pieri factor `f_X(c)` (Theorem 5.5(a) in `paper/paper.tex`):
 `0` if `X` uses column `c.2`, and `∏_{x ∈ X} (c(x) - c(c) + 1) / (c(x) - c(c))` otherwise. -/
 @[expose] def horizStripFactor (X : Finset (ℕ × ℕ)) (c : ℕ × ℕ) : ℚ :=
   if ∃ x ∈ X, x.2 = c.2 then 0
@@ -552,7 +552,7 @@ instance (β ν : YoungDiagram) (p : ℕ) : Decidable (IsHorizStrip β ν p) := 
 @[expose] def vandermondeProd (zs : List ℚ) : ℚ :=
   ∏ i : Fin zs.length, ∏ j ∈ Finset.Ioi i, (zs[j] - zs[i])
 
-/-- The `k × k` determinant matrix `M_{i,j} = z_i^j - f_X(c_i) (z_i + 1)^j` in `paper/paper.tex`/`paper/paper.tex`. -/
+/-- The `k × k` determinant matrix `M_{i,j} = z_i^j - f_X(c_i) (z_i + 1)^j` (equation (16) in `paper/paper.tex`). -/
 @[expose] def markedSwapMatrix (X : Finset (ℕ × ℕ)) (cs : List (ℕ × ℕ)) :
     Matrix (Fin cs.length) (Fin cs.length) ℚ :=
   fun i j =>
@@ -816,7 +816,7 @@ end MarkedSwapDef
 
 section SliceAlgebra
 
-/-- The slice weight `w(K, J) = ∏_{u ∈ J \ K, v ∈ K} (1 + 1 / (c(v) - c(u)))` in `paper/paper.tex`/`paper/paper.tex`. -/
+/-- The slice weight `w(K, J) = ∏_{u ∈ J \ K, v ∈ K} (1 + 1 / (c(v) - c(u)))` in `paper/paper.tex`. -/
 private def sliceWeight (K J : Finset (ℕ × ℕ)) : ℚ :=
   ∏ u ∈ J \ K, ∏ v ∈ K, (1 + (cellCont v - cellCont u)⁻¹)
 
@@ -5995,7 +5995,9 @@ end MarkedSwapPositivity
 
 public section CertificateSoundness
 
-/-- An elementary certificate column for order `n`, directly matching the archive format in `paper/paper.tex`/pieri_audit.py`, `paper/paper.tex`/audit_strict.py`, and `paper/paper.tex`:
+/-- An elementary certificate column for order `n`, directly matching the archive format read by
+`certificates/verifiers/tableau_exit/pieri_audit.py` and
+`certificates/verifiers/tableau_exit/audit_strict.py`:
 * `horizSwap p β J`: horizontal marked Pieri swap from base `β ⊢ n - p` with removed set `J ⊆ β`.
 * `vertSwap p βt J`: vertical marked Pieri swap (sign twist on transpose `βt ⊢ n - p`).
 * `purePeel p r lam mu`: pure peeling step. -/

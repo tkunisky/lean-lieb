@@ -22,9 +22,9 @@ import Mathlib.Data.Fin.Tuple.Sort
 /-!
 # Heavy/light block Loewner splitting and unified prefix square-root tail bound
 
-This file formalizes two core analytic/matrix lemmas for the M6 assembly:
+This file formalizes two core analytic/matrix lemmas for the spectral-band assembly:
 
-1. **`paper/paper.tex`:** For a complex Hermitian
+1. **Heavy/light block Loewner splitting:** For a complex Hermitian
    positive semidefinite matrix `Q : Matrix (Fin n) (Fin n) ℂ`, a subset `H : Finset (Fin n)`
    (with complement `Hᶜ`), and `ε ∈ (0, 1]`, splitting `Q` into
    `Q₁ := heavyLightQ1 H ε Q` and `Q₂ := heavyLightQ2 H ε Q` gives `Q₁ ⪰ 0`, `Q₂ ⪰ 0`,
@@ -32,7 +32,7 @@ This file formalizes two core analytic/matrix lemmas for the M6 assembly:
    `∑ i ∈ H, ∑ j ∈ Hᶜ, ‖Q i j‖ ^ 2 ≤ opNormQ * ∑ j ∈ Hᶜ, (Q j j).re`, and the exact Frobenius
    norm decomposition of `Q₂`.
 
-2. **`paper/paper.tex`:** For any nonnegative sequence
+2. **Unified prefix `∑ √(q_i)` tail bound:** For any nonnegative sequence
    (or `Fin n → ℝ` supported on `H_tot`) satisfying the prefix upper bound
    `q_m ≤ (C_k / m) * exp (P / m)`, bounds `∑ √(q_i)` via Cauchy–Schwarz on the prefix
    `m ≤ ⌊P / u_cut⌋` and an explicit piecewise smooth antiderivative majorant (split at `P / 6`,
@@ -45,7 +45,7 @@ public section
 
 namespace Lieb
 
-/-! ### `paper/paper.tex`: Heavy/light block Loewner splitting -/
+/-! ### Heavy/light block Loewner splitting -/
 
 /-- Principal block restriction of a matrix `Q` to `H × H`, zeroing all other entries. -/
 @[expose] def blockRestrict {n : ℕ} (H : Finset (Fin n)) (Q : Matrix (Fin n) (Fin n) ℂ) :
@@ -374,7 +374,7 @@ theorem heavyLightSplit {n : ℕ} {Q : Matrix (Fin n) (Fin n) ℂ} (hQ : Q.PosSe
     frob_offDiag_le hQ hQle H,
     frob_sq_heavyLightQ2 hQ.isHermitian H ε⟩
 
-/-! ### `paper/paper.tex`: Unified prefix `∑ √(q_i)` tail bound -/
+/-! ### Unified prefix `∑ √(q_i)` tail bound -/
 
 section TailCalculus
 
@@ -1020,7 +1020,7 @@ theorem finset_support_sqrt_sum_le_of_perm {n : ℕ} {C_k P u_cut : ℝ}
       _ ≤ (C_k / ((j₀ : ℕ) + 1 : ℝ)) * Real.exp (P / ((j₀ : ℕ) + 1 : ℝ)) := hd_bound j₀
       _ = (C_k / (m : ℝ)) * Real.exp (P / (m : ℝ)) := by rw [hj_cast]
 
-/-- Order-independent form of `paper/paper.tex`: if every nonempty subset `S ⊆ Fin n` contains an element `i`
+/-- Order-independent form of the unified prefix `∑ √(q_i)` tail bound: if every nonempty subset `S ⊆ Fin n` contains an element `i`
 with `d i ≤ (C_k / S.card) * exp (P / S.card)`, then the unified prefix `∑ √(q_i)` bound holds. -/
 theorem finset_support_sqrt_sum_le_of_min_le {n : ℕ} {C_k P u_cut : ℝ}
     (H_tot : Finset (Fin n)) (q d : Fin n → ℝ)
@@ -1064,7 +1064,7 @@ theorem finset_support_sqrt_sum_le_of_min_le {n : ℕ} {C_k P u_cut : ℝ}
   push_cast at hid
   exact le_trans hd_le hid
 
-/-- Matrix-diagonal convenience form of `paper/paper.tex` in terms of `Q_tot.trace.re`. -/
+/-- Matrix-diagonal convenience form of the unified prefix `∑ √(q_i)` tail bound in terms of `Q_tot.trace.re`. -/
 theorem matrix_diag_sqrt_sum_le_of_perm {n : ℕ} {C_k P u_cut : ℝ}
     (H_tot : Finset (Fin n)) (Q_tot : Matrix (Fin n) (Fin n) ℂ)
     (d : Fin n → ℝ) (σ : Equiv.Perm (Fin n))

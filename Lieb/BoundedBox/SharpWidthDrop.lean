@@ -47,8 +47,8 @@ bounds for `x log x`, the monotonicity of `f(a)` and
 
 ## Main results
 
-* `Lieb.firstRow_height_drop_of_binomial_test`: the height drop in `paper/paper.tex` under the binomial
-  condition (1).
+* `Lieb.firstRow_height_drop_of_binomial_test`: the height drop under the binomial criterion
+  in `paper/paper.tex`.
 * `Lieb.binomial_test_of_sharp_width`: `1019 r ≤ 250 q` implies the binomial condition.
 * `Lieb.sharp_width_drop_immanant_le`: the height drop at `C_* = 1019 / 250`.
 * `Lieb.width_lt_sharp_of_minHeight_maximizer`: a minimum-height maximizer beating the permanent
@@ -447,7 +447,7 @@ theorem prod_rhoB_self_lt_one {r q : ℕ} (hr : 1 ≤ r) (hq : 2 ≤ q)
   linarith
 
 /-- **The uniform binomial width test**. For `r ≥ 1`, `b ≤ q` and
-`1019 r ≤ 250 q`, we have `r + 1 ≤ q`, and the binomial condition (1) in `paper/paper.tex` holds at
+`1019 r ≤ 250 q`, we have `r + 1 ≤ q`, and the binomial criterion in `paper/paper.tex` holds at
 `K = 2 ⌊b / 2⌋`. -/
 theorem binomial_test_of_sharp_width (r q b : ℕ) (hr : 1 ≤ r) (hb : b ≤ q)
     (hw : 1019 * r ≤ 250 * q) :
@@ -2726,7 +2726,7 @@ theorem schurPoly_ofReal (μ : YoungDiagram) {m : ℕ} (x : Fin m → ℝ) :
     schurPoly μ (fun i => (x i : ℂ)) = ((schurPoly μ x : ℝ) : ℂ) :=
   (map_schurPoly Complex.ofRealHom μ x).symm
 
-/-- **The dual of a `γ`-isotypic tensor is `γ^c`-isotypic** (`paper/paper.tex`, `S_γ(ℂ^q)^* ≅
+/-- **The dual of a `γ`-isotypic tensor is `γ^c`-isotypic** (`S_γ(ℂ^q)^* ≅
 det^{-s} ⊗ S_{γ^c}(ℂ^q)`). -/
 theorem centralProj_mulVec_dualTN (γ : Nat.Partition s) (μ : Nat.Partition (s * (n + 1)))
     (hμ : YoungDiagram.ofPartition μ ≠ compDiag (YoungDiagram.ofPartition γ) s (n + 2))
@@ -2884,7 +2884,7 @@ theorem rhoB_mono {r q b : ℕ} (hr : 1 ≤ r) (hq : 2 ≤ q) (hb2 : 2 ≤ b) (h
   | base => exact le_rfl
   | succ j hij ih => exact (ih (by omega)).trans (rhoB_le_succ hr hq hb2 hb hj)
 
-/-- From the binomial test (1) in `paper/paper.tex`: `R_i ≤ 1` for every even `i ≤ b`. -/
+/-- From the binomial criterion in `paper/paper.tex`: `R_i ≤ 1` for every even `i ≤ b`. -/
 theorem prod_rhoB_le_one_of_test {r q b : ℕ} (hr : 1 ≤ r) (hq : 2 ≤ q) (hb : b ≤ q)
     (htest : 2 * (b / 2) = 0 ∨
       Nat.choose (r + 2 * (b / 2) - 1) (2 * (b / 2)) * Nat.choose (q + b - 2) (2 * (b / 2)) ≤
@@ -4101,7 +4101,7 @@ theorem pieriComb_immanant_nonneg' {t q r b n : ℕ} (h : t + q = n) (β : Nat.P
 
 /-- **The first-row height drop**. Let `λ = (q, β)` have
 `r + 1 ≥ 2` rows, first row `q ≥ r + 1` and second row `b`, and let `K = 2 ⌊b/2⌋`. If `K = 0` or
-the binomial condition (1) in `paper/paper.tex` holds, then `I_λ(A) ≤ ∑_ν w_ν I_ν(A)` for every positive
+the binomial criterion in `paper/paper.tex` holds, then `I_λ(A) ≤ ∑_ν w_ν I_ν(A)` for every positive
 semidefinite `A`, for a probability vector `w` supported on partitions with at most `r` rows. -/
 theorem firstRow_height_drop_of_binomial_test (n r : ℕ) (lam : Nat.Partition n)
     (hh : (YoungDiagram.ofPartition lam).colLen 0 = r + 1) (hr : 1 ≤ r)
@@ -4316,7 +4316,7 @@ semidefinite `A`. -/
 alias firstRow_height_drop_of_binomial_test := SWD.firstRow_height_drop_of_binomial_test
 
 /-- **The uniform binomial width test**. For `r ≥ 1`, `b ≤ q` and
-`1019 r ≤ 250 q`, we have `r + 1 ≤ q`, and the binomial condition (1) in `paper/paper.tex` holds at
+`1019 r ≤ 250 q`, we have `r + 1 ≤ q`, and the binomial criterion in `paper/paper.tex` holds at
 `K = 2 ⌊b / 2⌋`. -/
 alias binomial_test_of_sharp_width := SWD.binomial_test_of_sharp_width
 

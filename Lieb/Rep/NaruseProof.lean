@@ -12,10 +12,10 @@ import all Lieb.Rep.Naruse
 /-!
 # Naruse's skew hook length formula
 
-We prove Naruse's skew hook length formula: for `μ ≤ ν`,
+We prove Naruse's skew hook length formula ([MPP 2018, Theorem 1.2]): for `μ ≤ ν`,
 `N = |ν|` and `k = |μ|`,
 `f^{ν/μ} / f^ν = (N^{\underline k})⁻¹ ∑_{E ∈ 𝓔(ν, μ)} ∏_{u ∈ E} h_ν(u)`,
-and with it the stairs-slicing skew-dimension bound `paper/paper.tex`
+and with it the stairs-slicing skew-dimension bound
 unconditionally.
 
 The proof is elementary and uses no Schubert calculus.
@@ -62,7 +62,7 @@ The proof is elementary and uses no Schubert calculus.
 * `Lieb.card_sub_mul_sum_excitedDiagrams`: its hook-length specialization.
 * `Lieb.sum_excitedDiagrams_mul_sytCount`: Naruse's formula in multiplicative form.
 * `Lieb.naruseFormula_of_le`: Naruse's formula `NaruseFormula ν μ` for every `μ ≤ ν`.
-* `Lieb.skewSYTCount_div_le`: the skew-dimension bound `paper/paper.tex`, unconditionally.
+* `Lieb.skewSYTCount_div_le`: the stairs-slicing skew-dimension bound, unconditionally.
 -/
 
 public section
@@ -1329,7 +1329,7 @@ theorem sum_excitedDiagrams_mul_sytCount (ν μ : YoungDiagram) :
           Nat.cast_sub hk.le]
         ring
 
-/-- **Naruse's skew hook length formula**: for `μ ≤ ν`,
+/-- **Naruse's skew hook length formula** ([MPP 2018, Theorem 1.2]): for `μ ≤ ν`,
 `f^{ν/μ} / f^ν = (N^{\underline k})⁻¹ ∑_{E ∈ 𝓔(ν, μ)} ∏_{u ∈ E} h_ν(u)`. -/
 theorem naruseFormula_of_le {ν μ : YoungDiagram} (h : μ ≤ ν) : NaruseFormula ν μ := by
   have hkN : μ.card ≤ ν.card := card_le_card (YoungDiagram.cells_subset_iff.2 h)

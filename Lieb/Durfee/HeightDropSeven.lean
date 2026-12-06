@@ -625,7 +625,7 @@ noncomputable def mSum {s q : ℕ} (k : ℕ) (a : (Fin s → Fin q) → ℂ) (w 
   ∑ M ∈ univ.filter (fun M : Fin s → Option (Fin q) => IsPInj M ∧ (msupp M).card = k),
     mVal a w M
 
-/-- **Averaged `paper/paper.tex` inequality**: for `1 ≤ q ≤ s` and a symmetrized product `w`,
+/-- **Averaged product contraction inequality**: for `1 ≤ q ≤ s` and a symmetrized product `w`,
 `mSum q a w / s^{\underline q} ≤ mSum 1 a w / s`. -/
 theorem mSum_q_div_le_mSum_one_div {s q : ℕ} (hq : 1 ≤ q) (hqs : q ≤ s)
     (a : (Fin s → Fin q) → ℂ) (w : (Fin q → Fin q) → ℂ) (hw : IsSymProdT w) :
@@ -2038,7 +2038,7 @@ theorem core_nonneg_six_exc {n s : ℕ} (hq : n + 2 = 8 ∨ n + 2 = 10)
       simp only [YoungDiagram.card] at h1 h2; omega
     exact ⟨hμγ', hhor, hcard, hcol⟩
   by_cases hbad : IsBadShape (n + 2) (YoungDiagram.ofPartition γ)
-  · -- Bad shape: subtract the nonnegative `paper/paper.tex` correction `mSum 1 a' w / s - mSum (n+2) a' w / s^{\underline (n+2)}`
+  · -- Bad shape: subtract the nonnegative product-contraction correction `mSum 1 a' w / s - mSum (n+2) a' w / s^{\underline (n+2)}`
     have hqs : n + 2 ≤ s := by
       have hG0 : (YoungDiagram.ofPartition γ).rowLen 0 = n + 2 := by
         rcases hbad with ⟨h1, h2, _, _⟩ | ⟨h1, h2, _⟩ <;> omega
@@ -2474,8 +2474,7 @@ theorem height_drop_of_core_le_six {n : ℕ} (p : Nat.Partition n)
     firstRow_height_drop_of_binomial_test n r p hhr (by omega) (by omega) htest
   exact ⟨w, hw0, hw1, fun ν hν => by have := hsupp ν hν; omega, hineq⟩
 
-/-- **First-row height drop for all cores of height `2 ≤ h ≤ 7`** (`paper/paper.tex` + `paper/paper.tex` + `paper/paper.tex` +
-`paper/paper.tex`/`paper/paper.tex`). -/
+/-- **First-row height drop for all cores of height `2 ≤ h ≤ 7`** (Section 5.1 of `paper/paper.tex`). -/
 theorem height_drop_of_core_le_seven {n : ℕ} (p : Nat.Partition n)
     (h2 : 2 ≤ (YoungDiagram.ofPartition p).colLen 0)
     (h7 : (YoungDiagram.ofPartition p).colLen 0 ≤ 7)

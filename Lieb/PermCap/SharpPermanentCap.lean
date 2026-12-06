@@ -16,29 +16,28 @@ import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 # Explicit finite-order permanent caps and top-eigenvalue caps
 
 This file proves the explicit uniform permanent caps and top-eigenvalue caps used by the
-explicit dominance theorems in `paper/paper.tex` (`N₀ = 10^240`) and `paper/paper.tex`
-(`N₀ = 10^132`).
+explicit dominance theorems for `N₀ = 10^240` and `N₀ = 10^132` (`paper/paper.tex`).
 
 ## Main statements
 
-* `permanent_cap_`paper/paper.tex`: for `n ≥ 10^132`, a bounded-box partition `p ⊢ n` of
+* `permanent_cap_0431`: for `n ≥ 10^132`, a bounded-box partition `p ⊢ n` of
   height `h` with `h² ≤ n`, all rows of length at least `h`, and width at most `C_* h` with
   `C_* = 1019/250`, if `per A < I_p(A)` then `log per A < 0.574 √n log n`.
-* `permanent_cap_`paper/paper.tex`: the same for `n ≥ 10^100` with the constant `0.70`.
-* `eigenvalue_le_pow_`paper/paper.tex`: for `n ≥ 10^240`, if `log per A < 0.70 √n log n` then every
+* `permanent_cap_0423`: the same for `n ≥ 10^100` with the constant `0.70`.
+* `eigenvalue_le_pow_0423`: for `n ≥ 10^240`, if `log per A < 0.70 √n log n` then every
   eigenvalue of `A` is at most `n^{0.51}`.
-* `eigenvalue_le_pow_`paper/paper.tex`: for `n ≥ 10^132`, if `log per A < 0.574 √n log n` then every
+* `eigenvalue_le_pow_0431`: for `n ≥ 10^132`, if `log per A < 0.574 √n log n` then every
   eigenvalue of `A` is at most `n^{0.525}`.
 
 ## Implementation notes
 
-The cap follows `paper/paper.tex` with the improvements in `paper/paper.tex`, at `ρ = 7/8`,
+The cap follows the permanent-cap method of `paper/paper.tex`, at `ρ = 7/8`,
 `M₁ = (875/4076) √n` (so that `W M₁ / n ≤ 7/8` when the width is at most `C_* √n`), the
 intermediate threshold `M₀ = √n / 2^40` and the localized-Gaussian parameter `t = n^{-1/4}`.
 
 * The row-square sum satisfies `β₂ √n ≤ 2.1804`, by the pointwise inequality
   `(λ_i - h)(C_* h - λ_i) ≥ 0` and the maximum of `(C_* + 1) u - C_* u³` over `u ≥ 0`.
-* Eigenvalues `α_j ≤ 8` are controlled by `log_permanent_ge_mid_range_`paper/paper.tex`; eigenvalues in
+* Eigenvalues `α_j ≤ 8` are controlled by `log_permanent_ge_mid_range_0431`; eigenvalues in
   `(8, M₀]` by `log_permanent_ge_upper_tail` at `L_thr = 2`; both contribute at most `10^{-7} P`.
 * Eigenvalues above `M₀` are controlled by `log_permanent_ge_localizedGaussian`, with rate
   at least `log n / 4 - 40 log 2 - 5/3` on `(M₀, M₁]` and `log n / 4 - 1.539 - 5/3` above `M₁`.
@@ -82,7 +81,7 @@ private theorem log_two_lt' : Real.log 2 < 6931471808 / 10 ^ 10 := by
   norm_num at this ⊢
   linarith
 
-/-- `log 10 > 2.3`paper/paper.tex`, from `10³ = 2¹⁰ · (1000/1024)`. -/
+/-- `log 10 > 2.30249`, from `10³ = 2¹⁰ · (1000/1024)`. -/
 private theorem log_ten_gt : (230249 / 100000 : ℝ) < Real.log 10 := by
   have h1 : Real.log (1000 : ℝ) = 10 * Real.log 2 + Real.log (1000 / 1024) := by
     rw [show (1000 : ℝ) = 2 ^ 10 * (1000 / 1024) by norm_num,
@@ -583,7 +582,7 @@ theorem permanent_cap_0431 {n : ℕ} (hn : 10 ^ 132 ≤ n) (A : Matrix (Fin n) (
     hL A hA hdiag p hh hrow hWh hlt
 
 /-- **Uniform permanent cap for `n ≥ 10^100`**. Under the hypotheses of
-`permanent_cap_`paper/paper.tex` with `n ≥ 10^100`, `log per A < 0.70 √n log n`. -/
+`permanent_cap_0431` with `n ≥ 10^100`, `log per A < 0.70 √n log n`. -/
 theorem permanent_cap_0423 {n : ℕ} (hn : 10 ^ 100 ≤ n) (A : Matrix (Fin n) (Fin n) ℂ)
     (hA : A.PosSemidef) (hdiag : ∀ i, A i i = 1) (p : Nat.Partition n)
     (hh : (YoungDiagram.ofPartition p).colLen 0 * (YoungDiagram.ofPartition p).colLen 0 ≤ n)
@@ -684,7 +683,7 @@ private theorem eigenvalue_le_pow_core {L₀ cP θ : ℝ} (hθ : 0 < θ)
   have e : x * (cP * ln + 1001 / 1000) = cP * x * ln + 1001 / 1000 * x := by ring
   linarith
 
-/-- **Top-eigenvalue cap for `paper/paper.tex`.** For `n ≥ 10^240`, if `log per A < 0.70 √n log n` then
+/-- **Top-eigenvalue cap (`n ≥ 10^240`).** For `n ≥ 10^240`, if `log per A < 0.70 √n log n` then
 every eigenvalue of `A` is at most `n^{0.51}`. -/
 theorem eigenvalue_le_pow_0423 {n : ℕ} (hn : 10 ^ 240 ≤ n) {A : Matrix (Fin n) (Fin n) ℂ}
     (hA : A.PosSemidef) (hdiag : ∀ i, A i i = 1)
@@ -697,7 +696,7 @@ theorem eigenvalue_le_pow_0423 {n : ℕ} (hn : 10 ^ 240 ≤ n) {A : Matrix (Fin 
   have hj := h j
   rwa [show (1 / 2 + 1 / 100 : ℝ) = 51 / 100 by norm_num] at hj
 
-/-- **Top-eigenvalue cap for `paper/paper.tex`.** For `n ≥ 10^132`, if `log per A < 0.574 √n log n` then
+/-- **Top-eigenvalue cap (`n ≥ 10^132`).** For `n ≥ 10^132`, if `log per A < 0.574 √n log n` then
 every eigenvalue of `A` is at most `n^{0.525}`. -/
 theorem eigenvalue_le_pow_0431 {n : ℕ} (hn : 10 ^ 132 ≤ n) {A : Matrix (Fin n) (Fin n) ℂ}
     (hA : A.PosSemidef) (hdiag : ∀ i, A i i = 1)

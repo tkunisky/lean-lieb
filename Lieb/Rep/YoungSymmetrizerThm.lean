@@ -36,9 +36,9 @@ This file proves the Young symmetrizer theorem for the frozen `Lieb.youngSymmetr
 * `Lieb.exists_eq_sum_spechtChar`, `Lieb.sum_spechtDim_sq`: completeness.
 * `Lieb.centralIdempotent_mul_comm`, `Lieb.centralIdempotent_mul_self`,
   `Lieb.centralIdempotent_mul_of_ne`, `Lieb.sum_centralIdempotent`: central orthogonal idempotents.
-* `Lieb.descFactorial_mul_spechtChar_div_eq_sum_injCompatCount`: `paper/paper.tex`.1.
-* `Lieb.descFactorial_mul_spechtChar_div_eq_sum_compatCount`: `paper/paper.tex`.2.
-* `Lieb.spechtChar_div_dim_le`: `paper/paper.tex`.
+* `Lieb.descFactorial_mul_spechtChar_div_eq_sum_injCompatCount`: trace formula on `S_l`.
+* `Lieb.descFactorial_mul_spechtChar_div_eq_sum_compatCount`: Stanley's character formula via the sign-reversing involution.
+* `Lieb.spechtChar_div_dim_le`: the explicit Féray–Śniady character bound.
 -/
 
 public section
@@ -945,7 +945,7 @@ end YoungTab
 section StanleyFormula
 
 /-- The number of **injective** maps `f : Fin l → μ` with `c ∘ f ∘ σ₁ = c ∘ f` and
-`r ∘ f ∘ σ₂ = r ∘ f` (`Ñ^μ_{S_l}(σ₁, σ₂)` in `paper/paper.tex`.1). -/
+`r ∘ f ∘ σ₂ = r ∘ f` (`Ñ^μ_{S_l}(σ₁, σ₂)` in `paper/paper.tex`). -/
 @[expose] noncomputable def injCompatCount (μ : YoungDiagram) {l : ℕ}
     (σ₁ σ₂ : Perm (Fin l)) : ℕ :=
   (Finset.univ.filter fun f : Fin l → μ.cells => Function.Injective f ∧
@@ -953,7 +953,7 @@ section StanleyFormula
 
 variable {n : ℕ}
 
-/-- **`paper/paper.tex`.1** (trace formula on `S_l`, Féray–Śniady Proposition 5). -/
+/-- **Trace formula on `S_l`** (Féray–Śniady Proposition 5). -/
 theorem descFactorial_mul_spechtChar_div_eq_sum_injCompatCount (p : Nat.Partition n) {l : ℕ}
     (h : l ≤ n) (π : Perm (Fin l)) :
     (n.descFactorial l : ℂ) * (spechtChar p (embedPerm h π) / spechtChar p 1) =
@@ -1058,7 +1058,7 @@ theorem sum_sign_compatPair_eq_zero (f : Fin l → μ.cells) (hf : ¬ Function.I
   have h2 : (2 : ℂ) * ∑ q ∈ S, g q = 0 := by linear_combination -hsum
   simpa using h2
 
-/-- **`paper/paper.tex`.2** (sign-reversing involution, Féray–Śniady Lemma 6): non-injective maps
+/-- **Sign-reversing involution** (Féray–Śniady Lemma 6): non-injective maps
 cancel, so `Ñ` may be replaced by `N̂ = compatCount`. -/
 theorem sum_sign_injCompatCount_eq (μ : YoungDiagram) (π : Perm (Fin l)) :
     ∑ q ∈ Finset.univ.filter (fun q : Perm (Fin l) × Perm (Fin l) => q.1 * q.2 = π),
@@ -1108,7 +1108,7 @@ theorem sum_sign_injCompatCount_eq (μ : YoungDiagram) (π : Perm (Fin l)) :
 
 end Involution
 
-/-- **`paper/paper.tex`.2** in character form: Stanley's formula with all (not necessarily injective)
+/-- **The sign-reversing involution in character form**: Stanley's formula with all (not necessarily injective)
 compatible maps. -/
 theorem descFactorial_mul_spechtChar_div_eq_sum_compatCount {n : ℕ} (p : Nat.Partition n) {l : ℕ}
     (h : l ≤ n) (π : Perm (Fin l)) :
@@ -1118,7 +1118,7 @@ theorem descFactorial_mul_spechtChar_div_eq_sum_compatCount {n : ℕ} (p : Nat.P
         ((Perm.sign q.1 : ℤ) : ℂ) * (compatCount (YoungDiagram.ofPartition p) q.1 q.2 : ℂ) := by
   rw [descFactorial_mul_spechtChar_div_eq_sum_injCompatCount, sum_sign_injCompatCount_eq]
 
-/-- **`paper/paper.tex`**: for
+/-- **Self-contained explicit Féray–Śniady character bound**: for
 `1 ≤ l ≤ n`, `π ∈ S_l ≤ S_n`, and `max(λ₁, λ'₁, l) ≤ A ≤ n`,
 `|χ^λ(π) / f^λ| ≤ 4^(l-1) e^(l(l-1)/(2A)) A^|π| n^(l-|π|) / n^{\underline l}`. -/
 theorem spechtChar_div_dim_le {n : ℕ} (p : Nat.Partition n) {l : ℕ} (hl : 1 ≤ l) (h : l ≤ n)

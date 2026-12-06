@@ -18,29 +18,33 @@ from it the rank-`k` spike bound `Re I_p(1 + Q) ≤ exp(3 tr Q)` for such `p ⊢
 
 ## Main results
 
-* `Lieb.skewSYTCount_row_div_le_`paper/paper.tex`: the single-row bound `f^{ν/(r)} / f^ν ≤ 3^r / r!`.
-* `Lieb.normImmanant_one_add_spike_le_`paper/paper.tex`: `Re I_p(1 + Q) ≤ exp(3 tr Q)`.
+* `Lieb.skewSYTCount_row_div_le_0431`: the single-row bound `f^{ν/(r)} / f^ν ≤ 3^r / r!`.
+* `Lieb.normImmanant_one_add_spike_le_0431`: `Re I_p(1 + Q) ≤ exp(3 tr Q)`.
 * `Lieb.ofPartition_le_of_stripCoeff_ne_zero`: a nonzero strip coefficient `c^ν_{α,(r)}` forces
   `α ⊆ ν` (through the branching rule `f^{ν/α} = ∑_β c^ν_{α,β} f^β`).
 
 ## Method
 
-1. *Separation inside `Λ`*: the square and the area outside it,
+1. *Separation inside `Λ`* (`Lieb.Sharp0431.hookLength_le_sep31`): the square and the area outside it,
    `Δ = n - H²`, give `h_ν(i, j + i) ≤ g_j y_i` with `g_j = C_* H + m_j - (j + 1)`,
    `m_j = min(H, Δ/(j + 1 - H))` and `y_i = (Λ_i + H - 2 i)/((C_* + 1) H)`.
-2. *Displacement cap*: every row `i` of an excited diagram of
-   `(r)` satisfies `(i + 1)(r + i - H) ≤ Δ`, so the Naruse sum runs over the rows `i < D`.
-3. *Greedy profile by Lagrange duality*: by concavity of `log`,
+2. *Displacement cap* (`Lieb.Sharp0431.lt_capRows_of_mem_excited`): every row `i` of an excited diagram of
+   `(r)` satisfies `(i + 1)(r + i - H) ≤ Δ`, so the Naruse sum runs over the rows `i < D`
+   (`Lieb.Sharp0431.sum_excited_row_le_rows`).
+3. *Greedy profile by Lagrange duality* (`Lieb.Sharp0431.sum_neg_log_ySep31_le`): by concavity of `log`,
    `-log(1 - c y_i) ≤ F(i/H) + θ_i log L` with `θ_i = (Λ_i - H)/((C_* - 1) H)` and `∑ θ_i ≤
    Δ/((C_* - 1) H)`, for every Lagrange multiplier `log L ≥ 0`.
-4. *Regime 1*: `c = r / (r + p_1(y))` with
+4. *Regime 1* (`r ≤ √n / 64`, `Lieb.Sharp0431.regime1_bound31`): `c = r / (r + p_1(y))` with
    `(C_* + 1) H p_1(y) ≤ n + H`.
-5. *Regime 2* (`r > √n / 64`): a fixed-point certificate (`Lieb.Sharp`paper/paper.tex`.certData`paper/paper.tex`, checked by the
-   kernel in `Lieb.Sharp`paper/paper.tex`.certData`paper/paper.tex`_check`) covers `η = H/√n ∈ (507/1024, 1]` by 20 cells and
+5. *Regime 2* (`r > √n / 64`): a fixed-point certificate (`Lieb.Sharp0431.certData0431`, checked by the
+   kernel in `Lieb.Sharp0431.certData0431_check`) covers `η = H/√n ∈ (507/1024, 1]` by 20 cells and
    `x = r/√n` by 212 ranges. On each range, tangent lines bound the content side, chords of the
-   convex row function bound the row side, and Abel summation controls the floor effects. Logarithms are bounded by the `atanh` series with a geometric tail.
+   convex row function bound the row side, and Abel summation controls the floor effects
+   (`Lieb.Sharp0431.rangeCheck_sound`). Logarithms are bounded by the `atanh` series with a geometric tail
+   (`Lieb.Sharp0431.log_le_lnS`).
 6. *Spike bound*: the backward induction of `Lieb.spikeSum_diagonal_succ`, in which every
-   intermediate diagram stays inside `Λ` by the containment of step 0.
+   intermediate diagram stays inside `Λ` by the containment of step 0
+   (`Lieb.spikeSum_re_le_0431`).
 -/
 
 public section
@@ -3098,7 +3102,7 @@ open Sharp0431
 
 /-! ### The main theorems -/
 
-/-- **`paper/paper.tex` (height-parametrized single-row Naruse bound, `C_spike = 3`)**: for
+/-- **Height-parametrized single-row Naruse bound (`C_spike = 3`)**: for
 `n ≥ 10^10`, a diagram `Λ` with `|Λ| = n` and height `H` that contains the `H × H` square and has
 width at most `C_* H` (`C_* = 4.076`), every `ν ⊆ Λ` with `|ν| ≥ 0.999 n` and every
 `1 ≤ r ≤ ν₁`, `f^{ν/(r)} / f^ν ≤ 3^r / r!`. -/
@@ -3274,7 +3278,7 @@ theorem spikeSum_re_le_0431 {n : ℕ} (hn : 10 ^ 10 ≤ n) (Λ : YoungDiagram) (
           ring
 
 open scoped ComplexOrder Matrix in
-/-- **`paper/paper.tex` (`C_spike = 3`)**: for `n ≥ 10^10`, every `p ⊢ n` of height `H` that contains
+/-- **Height-parametrized rank-`k` spike bound (`C_spike = 3`)**: for `n ≥ 10^10`, every `p ⊢ n` of height `H` that contains
 the `H × H` square and has width `p₁ ≤ C_* H` (`C_* = 4.076`), and every PSD `Q` with
 `rank(Q) p₁ ≤ n / 1000`, `Re I_p(1 + Q) ≤ exp(3 tr Q)`. -/
 theorem normImmanant_one_add_spike_le_0431 {n : ℕ} (hn : 10 ^ 10 ≤ n) (p : Nat.Partition n)

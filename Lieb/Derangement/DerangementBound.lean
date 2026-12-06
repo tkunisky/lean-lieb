@@ -15,8 +15,8 @@ import Mathlib.Algebra.Order.Field.GeomSum
 /-!
 # Derangement bounds for normalized immanants
 
-This file proves the bounds in `paper/paper.tex` (and the
-subdiagram form `paper/paper.tex`′, through arbitrary box constants) on the support-`k`
+This file proves the derangement bounds in `paper/paper.tex` (including the
+subdiagram form with arbitrary box constants) on the support-`k`
 derangement sums `T_k` of a normalized immanant `I_p(1 + E)`.
 
 ## Main results
@@ -455,7 +455,7 @@ theorem sum_embedding_fpf_eq {M : Type*} [AddCommMonoid M] (g : Perm (Fin n) →
 
 end Fibers
 
-/-! ### `paper/paper.tex`(1)`: the cycle-type matrix-entry sum bound -/
+/-! ### The cycle-type matrix-entry sum bound -/
 
 section CycleSum
 
@@ -505,7 +505,7 @@ theorem card_support_embedPerm {k : ℕ} (hk : k ≤ n) {π : Perm (Fin k)} (hπ
     Fintype.card_fin]
 
 open Classical in
-/-- **`paper/paper.tex`**: for a fixed-point-free `π₀ ∈ S_k` embedded in `S_n`,
+/-- **Cycle-type matrix-entry sum bound**: for a fixed-point-free `π₀ ∈ S_k` embedded in `S_n`,
 the sum of `∏_{i ∈ supp σ} |E_{i σ(i)}|` over the conjugacy class of `π₀` in `S_n` is at most
 `‖E‖_F^k |Class_{S_k}(π₀)| / k! = ‖E‖_F^k / z_{π₀}`. No Hermitian or zero-diagonal hypothesis on
 `E` is needed. -/
@@ -762,7 +762,7 @@ theorem sum_norm_sq_spechtChar_embedPerm {k : ℕ} (hk : k ≤ n) (p : Nat.Parti
 
 end Parseval
 
-/-! ### `paper/paper.tex`(2)`: the `S_k`-orthogonality tail bound -/
+/-! ### The `S_k`-orthogonality tail bound -/
 
 section Orthogonality
 
@@ -772,7 +772,7 @@ theorem norm_spechtChar_one (p : Nat.Partition n) :
     ‖spechtChar p 1‖ = (sytCount (YoungDiagram.ofPartition p) : ℝ) := by
   rw [spechtChar_one_eq_sytCount, Complex.norm_natCast]
 
-/-- **`paper/paper.tex`**: `|T_k| ≤ ‖E‖_F^k (∑_{μ ⊢ k} (f^{p/μ} / f^p)²)^{1/2}`. -/
+/-- **`S_k`-orthogonality tail bound**: `|T_k| ≤ ‖E‖_F^k (∑_{μ ⊢ k} (f^{p/μ} / f^p)²)^{1/2}`. -/
 theorem norm_derangSum_le_orthogonality (p : Nat.Partition n) (E : Matrix (Fin n) (Fin n) ℂ)
     {k : ℕ} (hk : k ≤ n) :
     ‖derangSum p E k‖ ≤ frobNorm E ^ k *
@@ -1275,7 +1275,7 @@ theorem norm_derangSum_le_large (p : Nat.Partition N) (E : Matrix (Fin N) (Fin N
 
 end RangeBounds
 
-/-! ### `paper/paper.tex`: the derangement bound for bounded boxes -/
+/-! ### The derangement bound for bounded boxes -/
 
 section Main
 
@@ -1499,7 +1499,7 @@ theorem exp_add_le_exp_add {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
   have h4 : b ≤ Real.exp a * b := le_mul_of_one_le_left hb h1
   linarith
 
-/-- **`paper/paper.tex`′**, with arbitrary box constants: for all
+/-- **The subdiagram derangement bound**, with arbitrary box constants: for all
 `C_box, H_box ≥ 1` there are `c_eff, c_der > 0` and `N₀` such that for every `N ≥ N₀`, every
 `p ⊢ N` with `p_1 ≤ C_box √N` and `p'_1 ≤ H_box √N`, and every `E` with zero diagonal and
 `‖E‖_F ≤ c_eff N^{1/3}`, `Re I_p(1 + E) ≤ exp(c_der ‖E‖_F² / √N)`. The matrix `E` need not be
@@ -1652,7 +1652,7 @@ theorem derangement_bound_of_box (C_box H_box : ℝ) (hC : 1 ≤ C_box) (hH : 1 
   linarith
 
 /-- The derangement bound at the box constants `C_box = 21`, `H_box = 2` of the qualitative
-(Root Q) route. -/
+route. -/
 theorem derangement_bound_qual :
     ∃ c_eff > 0, ∃ c_der > 0, ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ p : Nat.Partition N,
       ((YoungDiagram.ofPartition p).rowLen 0 : ℝ) ≤ 21 * Real.sqrt N →

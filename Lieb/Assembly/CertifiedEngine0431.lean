@@ -153,7 +153,7 @@ theorem exp_quarter_le : Real.exp (1 / 4) ≤ 12841 / 10000 := by
   refine (exp_le_of (by norm_num) (by norm_num)).trans ?_
   norm_num
 
-/-- `log 10 > 2.3`paper/paper.tex`. -/
+/-- `log 10 > 2.30249`. -/
 theorem log_ten_gt : (230249 / 100000 : ℝ) < Real.log 10 := by
   have h2 := Real.log_two_gt_d9
   have h1000 : Real.log 1000 = 3 * Real.log 10 := by
@@ -3872,7 +3872,7 @@ end Cert0431
 
 /-! ### The main theorem -/
 
-/-- **Stage E2 of the certified engine**: for every
+/-- **The certified engine at `N₀ = 10^132`**: for every
 `n ≥ 10^132`, every `n × n` PSD correlation matrix `A`, and every bounded-box partition `p ⊢ n`
 (height `h` with `h² ≤ n`, all of the first `h` rows of length at least `h`, width at most
 `(1019/250) h`), given the sharp spike bound `I_p(1 + Q) ≤ exp(3 tr Q)` for PSD `Q` with

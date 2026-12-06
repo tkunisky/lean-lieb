@@ -32,21 +32,21 @@ finite-order dominance theorems in `paper/paper.tex`.
 * `sum_upperTail_le_of_weight`: the weighted Loewner upper-tail spectral bound
   `∑_{α_j > M₀} (α_j - M₀) ≤ (1 + θ⁻¹) |Gᶜ| + (1 + θ)² ‖A[G,G] - I‖_F² / (4 (M₀ - 1 - θ))`.
 * `log_permanent_ge_continuousGoodSet` and its rational specialization
-  `log_permanent_ge_continuousGoodSet_`paper/paper.tex` with `continuousGoodSet_`paper/paper.tex`_constants`.
+  `log_permanent_ge_continuousGoodSet_0423` with `continuousGoodSet_0423_constants`.
 * `log_permanent_ge_smoothGoodSet`.
-* `goodSet_engine_disj`, `log_permanent_ge_lower_tail_`paper/paper.tex`, `log_permanent_ge_frob_`paper/paper.tex`,
-  `log_permanent_ge_mid_range_`paper/paper.tex`.
-* `unified_prefix_sqrt_sum_le_`paper/paper.tex` and
-  `unified_prefix_sqrt_sum_le_`paper/paper.tex`, with Gram-factor
+* `goodSet_engine_disj`, `log_permanent_ge_lower_tail_0431`, `log_permanent_ge_frob_0431`,
+  `log_permanent_ge_mid_range_0431`.
+* `unified_prefix_sqrt_sum_le_0423` and
+  `unified_prefix_sqrt_sum_le_0431`, with Gram-factor
   forms `*_of_gram`.
-* `exists_gram_of_rank_le`, `layerCake_light_tail_le_`paper/paper.tex`.
+* `exists_gram_of_rank_le`, `layerCake_light_tail_le_0431`.
 
 ## Implementation notes
 
 The continuous thresholds are integrated against `L(t) = log per((1 - t) I + t A)` with a
-mean-value comparison that allows finitely many kinks. For `paper/paper.tex` the cut `ε`
+mean-value comparison that allows finitely many kinks. For the smooth Good-Set bound the cut `ε`
 depends on `t` through an explicit quintic, so the integrand is a single polynomial whose
-admissibility is certified by Bernstein expansions. The `v ∈ [1/4, 3]` piece in `paper/paper.tex` uses a degree-7 polynomial majorant certified the same way.
+admissibility is certified by Bernstein expansions. The `v ∈ [1/4, 3]` piece of the unified prefix tail uses a degree-7 polynomial majorant certified the same way.
 -/
 
 public section
@@ -906,7 +906,7 @@ theorem log_permanent_ge_smoothGoodSet (hA : A.PosSemidef) (hdiag : ∀ i, A i i
 end CgsMain
 
 
-/-! ### The `paper/paper.tex` rational specialization -/
+/-! ### Rational specialization (`θ = 30`, `t₀ = 1/50`, `ε = 47/100`) -/
 
 section Cgs0423
 
@@ -920,7 +920,7 @@ private theorem cgsK0423_lt : (2571218895 / 37636 : ℝ) / (1 / 50) ^ 2 < Real.e
   calc (2571218895 / 37636 : ℝ) / (1 / 50) ^ 2 < 2.7182818283 ^ 19 := by norm_num
     _ ≤ Real.exp 1 ^ 19 := pow_le_pow_left₀ (by norm_num) he.le 19
 
-/-- The constants in `paper/paper.tex` at `θ = 30`, `t₀ = 1/50`, `ε = 47/100`: `γ₀ = 97/2401`,
+/-- Rational Good-Set constants at `θ = 30`, `t₀ = 1/50`, `ε = 47/100`: `γ₀ = 97/2401`,
 `a_θ = 141/310`, `K_GS = 2571218895/37636`, and `1 + log (K_GS / t₀²) < 20`. -/
 theorem continuousGoodSet_0423_constants :
     (1 - 1 / 50 : ℝ)⁻¹ * (2 - 2 * (47 / 100) - (1 - 1 / 50)⁻¹) = 97 / 2401 ∧
@@ -933,7 +933,7 @@ theorem continuousGoodSet_0423_constants :
   rw [Real.log_exp] at h
   linarith
 
-/-- **Continuous-threshold Good-Set bound at the `paper/paper.tex` constants** (`θ = 30`, `t₀ = 1/50`,
+/-- **Continuous-threshold Good-Set bound** (`θ = 30`, `t₀ = 1/50`,
 `ε = 47/100`, so `a_θ = 141/310`): since `1 + log (K_GS / t₀²) < 20`,
 `(141/620) ∑_{α_j > 31} (α_j - 31) [log (α_j - 31) - 20]₊ ≤ log per A`. -/
 theorem log_permanent_ge_continuousGoodSet_0423 (hA : A.PosSemidef) (hdiag : ∀ i, A i i = 1) :
@@ -2229,7 +2229,7 @@ theorem unified_prefix_sqrt_sum_le_0423_of_gram {n k M_tot : ℕ}
     (fun _ q h1 h2 => prefix_sqrt_sum_le_sharp q (by positivity) hu huP h1 h2)
     hA hdiag hAQ hQU hQtot hle hsupp
 
-/-- Variant of `unified_prefix_sqrt_sum_le_`paper/paper.tex`_of_gram` with the `paper/paper.tex` tail: the
+/-- Variant of `unified_prefix_sqrt_sum_le_0423_of_gram` with the `v₀ = 1/4` split tail: the
 `v`-integral is split at `v = 1/4` and `v = 3`, replacing `2 e^3 √(2 M_tot / P)` by
 `9.1 + 2 e^{1/4} √(2 M_tot / P)`. -/
 theorem unified_prefix_sqrt_sum_le_0431_of_gram {n k M_tot : ℕ}
@@ -2326,7 +2326,7 @@ private theorem lyrPsi_sum_le {n : ℕ} (q : Fin n → ℝ) {c P t₁ t₂ : ℝ
     have := hG x (hpos' x hx)
     simpa [div_eq_mul_inv] using this
 
-/-- Real-variable core in `paper/paper.tex`: the discrete layer-cake argument. -/
+/-- Real-variable core of the layer-cake bound: the discrete layer-cake argument. -/
 private theorem lyrTail_real {n M : ℕ} (q : Fin n → ℝ) (hq0 : ∀ i, 0 ≤ q i) (hanti : Antitone q)
     {c P : ℝ} (hc : 0 < c) (hP0 : 0 ≤ P) (hM1 : 1 ≤ M) (hPM : P ≤ M) (hMn : M < n)
     (hG : ∀ t, 0 < t → ∑ i, (Real.log (max (q i) t) - Real.log t) ≤ c / t + P)
@@ -2402,7 +2402,7 @@ private theorem lyrTail_real {n M : ℕ} (q : Fin n → ℝ) (hq0 : ∀ i, 0 ≤
   have hPMt : (P - M) * t₂ ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (by linarith) ht₂0.le
   nlinarith
 
-/-- `paper/paper.tex` on a principal block: `∑_{i ∈ S} log Q_ii ≤ P + m (1 + γ + log k - log m)`. -/
+/-- Wick–Jensen lower bound on a principal block: `∑_{i ∈ S} log Q_ii ≤ P + m (1 + γ + log k - log m)`. -/
 private theorem lyrSumLog_le {n k : ℕ} {A Q : Matrix (Fin n) (Fin n) ℂ} (hA : A.PosSemidef)
     (hdiag : ∀ i, A i i = 1) (hAQ : (A - Q).PosSemidef) {U : Matrix (Fin n) (Fin k) ℂ}
     (hQU : Q = U * Uᴴ) (hk : 1 ≤ k) {S : Finset (Fin n)} (hS : 0 < S.card)
@@ -2567,7 +2567,7 @@ section CgsPartRank
 
 open scoped Matrix ComplexOrder
 
-/-- **Unified prefix `√q_m` tail bound** (`paper/paper.tex`, with the sharp factor
+/-- **Unified prefix `√q_m` tail bound** (with the sharp factor
 `√(P/2)`). Let `A ⪰ Q ⪰ 0` with `A` a PSD correlation matrix, `rank Q ≤ k`, `P = log per A > 0`,
 and `Q_tot ⪰ 0` with `(Q_tot)_ii ≤ Q_ii` whose nonzero diagonal lies in `H_tot`,
 `|H_tot| = M_tot ≥ 1`. For every `u_cut ∈ (6, P]`,
@@ -2592,7 +2592,7 @@ theorem unified_prefix_sqrt_sum_le_0423 {n k M_tot : ℕ}
     huP
 
 /-- **Unified prefix `√q_m` tail bound split at `v₀ = 1/4`**: as
-`unified_prefix_sqrt_sum_le_`paper/paper.tex`, with `2 e³ √(2 M_tot / P)` replaced by
+`unified_prefix_sqrt_sum_le_0423`, with `2 e³ √(2 M_tot / P)` replaced by
 `9.1 + 2 e^{1/4} √(2 M_tot / P)`. -/
 theorem unified_prefix_sqrt_sum_le_0431 {n k M_tot : ℕ}
     {A Q Q_tot : Matrix (Fin n) (Fin n) ℂ} {H_tot : Finset (Fin n)} {u_cut : ℝ}

@@ -21,9 +21,8 @@ import all Lieb.Rep.Naruse
 # Sharp explicit subdiagram derangement bounds
 
 This file proves the sharp explicit derangement theorems behind the explicit finite-order
-dominance thresholds `N₀ = 10^132` (`paper/paper.tex`:
-`c_eff = 0.201`, `c_der = 75`) and `N₀ = 10^240` (`paper/paper.tex`, through `paper/paper.tex`′:
-`c_eff = 0.045`, `c_der = 96`).
+dominance thresholds `N₀ = 10^132` (`c_eff = 0.201`, `c_der = 75`, as in `paper/paper.tex`)
+and `N₀ = 10^240` (`c_eff = 0.045`, `c_der = 96`).
 
 ## Main results
 
@@ -33,10 +32,10 @@ dominance thresholds `N₀ = 10^132` (`paper/paper.tex`:
   `H_max = β₁ + β'₁ - 1` and `F = Lieb.fEnv`.
 * `Lieb.spechtChar_div_dim_le_refined`: the Féray–Śniady bound with the constant
   `16/e`: `|χ^λ(π)/f^λ| ≤ (16/e)^l A^{|π|} n^{l-|π|} / n^{\underline l}`.
-* `Lieb.derangement_bound_`paper/paper.tex`: for `n ≥ 10^20`, `0.999 n ≤ N ≤ n`, a box
+* `Lieb.derangement_bound_0431`: for `n ≥ 10^20`, `0.999 n ≤ N ≤ n`, a box
   diagram `β ⊢ N` with `β₁ ≤ 4.076 √n`, `β'₁ ≤ √n`, and `F` with zero diagonal and
   `‖F‖_F ≤ 0.201 N^{1/3}`, `Re I_β(1 + F) ≤ exp(75 ‖F‖_F² / √N)`.
-* `Lieb.derangement_bound_`paper/paper.tex`: the same with `c_eff = 0.045`, `c_der = 96`.
+* `Lieb.derangement_bound_0423`: the same with `c_eff = 0.045`, `c_der = 96`.
 
 None of these needs `F` to be Hermitian.
 
@@ -932,7 +931,7 @@ theorem prod_piece_le {r : ℕ} (ℓ : Fin r × Bool → ℕ)
 
 end PieceProduct
 
-/-! ### `paper/paper.tex` -/
+/-! ### Frobenius-hook strict-decrease Naruse bound -/
 
 section FrobeniusHook
 
@@ -964,7 +963,7 @@ theorem risingTerm_le (ℓ : ℕ) {x M : ℝ} (hx : 0 < x) (hM : 0 ≤ M) :
         congr 1
         field_simp
 
-/-- **`paper/paper.tex`** (Frobenius-hook strict-decrease Naruse bound). -/
+/-- **Frobenius-hook strict-decrease Naruse bound**. -/
 theorem skewSYTCount_div_le_frobeniusHook {N : ℕ} (hN : 1 ≤ N) {β μ : YoungDiagram}
     (hβ : β.card = N) (hμ : μ ≤ β) (hk : 1 ≤ μ.card) {α : ℝ} (hα : α ∈ Set.Ioc (0 : ℝ) 1)
     (hkα : (μ.card : ℝ) ≤ α * N) :
@@ -1523,7 +1522,7 @@ theorem neg_log_one_sub_sub_le {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
 
 end FpfExponential
 
-/-! ### `paper/paper.tex` -/
+/-! ### Refined Féray–Śniady bound -/
 
 section RefinedFS
 
@@ -1679,7 +1678,7 @@ theorem sum_compatCount_le_refined (μ : YoungDiagram) {l : ℕ} (hl : 1 ≤ l)
           exact (hstep2.trans (mul_le_mul_of_nonneg_left hstep3 (by positivity))).trans h16
     _ = (16 / Real.exp 1) ^ l * A ^ permLength π * (μ.card : ℝ) ^ (l - permLength π) := by ring
 
-/-- **`paper/paper.tex`** (refined Féray–Śniady bound): for `1 ≤ l ≤ n`, `π ∈ S_l ≤ S_n`, and
+/-- **Refined Féray–Śniady bound**: for `1 ≤ l ≤ n`, `π ∈ S_l ≤ S_n`, and
 `max(λ₁, λ'₁, l) ≤ A ≤ n`, `|χ^λ(π) / f^λ| ≤ (16/e)^l A^|π| n^(l-|π|) / n^{\underline l}`. -/
 theorem spechtChar_div_dim_le_refined {n : ℕ} (p : Nat.Partition n) {l : ℕ} (hl : 1 ≤ l)
     (h : l ≤ n) (π : Equiv.Perm (Fin l)) {A : ℝ}
@@ -1860,7 +1859,7 @@ theorem fEnv_le_one_div {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (h : α / 2 +
     fEnv α ≤ 1 / (1 - (α / 2 + α ^ 2 / 2)) :=
   (fEnv_le_exp hα0 hα1).trans (exp_le_one_div_one_sub (by positivity) h)
 
-/-- `ρ = 0.996`: `ρ^m ≤ 1 /` once `m ≥ 4 s` and `s ≥ 10^7`. -/
+/-- `ρ = 0.996`: `ρ^m ≤ 1 / (200000 s³)` once `m ≥ 4 s` and `s ≥ 10^7`. -/
 theorem rho_pow_le {s : ℝ} (hs : 10 ^ 7 ≤ s) {m : ℕ} (hm : 4 * s ≤ m) :
     (996 / 1000 : ℝ) ^ m ≤ 1 / (200000 * s ^ 3) := by
   have hs0 : 0 < s := by linarith
@@ -1982,7 +1981,7 @@ end Numerics
 
 end SharpNumerics
 
-/-! ### `paper/paper.tex` -/
+/-! ### Sharp subdiagram derangement bound -/
 
 section SharpMain
 
@@ -1993,7 +1992,7 @@ section Main
 
 variable {N : ℕ}
 
-/-- Large-support bound through `paper/paper.tex`, for `k ≤ α N` and any `B` dominating the
+/-- Large-support bound through the Frobenius-hook Naruse bound, for `k ≤ α N` and any `B` dominating the
 Frobenius-hook base. -/
 theorem norm_derangSum_le_frobeniusHook (p : Nat.Partition N) (E : Matrix (Fin N) (Fin N) ℂ)
     {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) {α B : ℝ} (hα : α ∈ Set.Ioc (0 : ℝ) 1)
@@ -2042,7 +2041,7 @@ theorem log_twenty_le : Real.log 20 ≤ 3 := by
   calc (20 : ℝ) ≤ 2.7182818283 * 2.7182818283 * 2.7182818283 := by norm_num
     _ ≤ Real.exp 1 * Real.exp 1 * Real.exp 1 := by gcongr
 
-/-- The generating-function step in `paper/paper.tex`, Range II: evaluating the
+/-- The generating-function step in Range II: evaluating the
 fixed-point-free exponential formula at `t = u / y`. -/
 theorem fs_gen_le {T a x y u : ℝ} {k : ℕ} (hk : 1 ≤ k) (hy : 0 < y) (hu0 : 0 < u) (hu1 : u < 1)
     (hax : 0 ≤ a * x) (hT : T ≤ (a * x) ^ k * fpfWeight k y) :
@@ -2061,7 +2060,7 @@ theorem fs_gen_le {T a x y u : ℝ} {k : ℕ} (hk : 1 ≤ k) (hy : 0 < y) (hu0 :
   rw [div_pow, div_pow, mul_pow (a * x) y k]
   field_simp
 
-/-- A large-support term handled by `paper/paper.tex` at level `α`, with `k ≤ κ² N`. -/
+/-- A large-support term handled by the Frobenius-hook Naruse bound at level `α`, with `k ≤ κ² N`. -/
 theorem tail_case_naruse (β : Nat.Partition N) (F : Matrix (Fin N) (Fin N) ℂ) {k : ℕ}
     (hkN : k ≤ N) {s : ℝ} (hs7 : 10 ^ 7 ≤ s) (hs0 : 0 < s) (hNs : (N : ℝ) = s ^ 2)
     (hk4 : 4 * s + 2 ≤ k)
@@ -2214,7 +2213,7 @@ theorem exp_div_ksq_le {L m s : ℝ} {k : ℕ} (hs0 : 0 < s) (hL0 : 0 ≤ L) (hL
   · exact (Real.exp_bound_div_one_sub_of_interval' h hLm').le
   · rw [← h]; norm_num
 
-/-- **Tail terms** in `paper/paper.tex` (Ranges II and III): every `T_k` with `k > 4.0781 √N`
+/-- **Tail terms** (Ranges II and III): every `T_k` with `k > 4.0781 √N`
 is at most `‖F‖_F² / N^{3/2}`. -/
 theorem tail_term_le (β : Nat.Partition N) (F : Matrix (Fin N) (Fin N) ℂ) {k : ℕ} (hkN : k ≤ N)
     {s z : ℝ} (hs7 : 10 ^ 7 ≤ s) (hs0 : 0 < s) (hNs : (N : ℝ) = s ^ 2)
@@ -2239,7 +2238,7 @@ theorem tail_term_le (β : Nat.Partition N) (F : Matrix (Fin N) (Fin N) ℂ) {k 
   by_cases h6 : (k : ℝ) ≤ 1 / 10 ^ 6 * N
   · have hk6 : (k : ℝ) ≤ (1 / 1000) ^ 2 * s ^ 2 := by rw [hNs] at h6; linarith
     by_cases hA : (44971 / 10000) ^ 2 * x ^ 2 ≤ (995 / 1000) ^ 2 * k
-    · -- Range IIIa: `paper/paper.tex` with `α = 10⁻⁶`
+    · -- Range IIIa: Frobenius-hook Naruse bound with `α = 10⁻⁶`
       exact tail_case_naruse β F hkN hs7 hs0 hNs hk4 hHm ⟨by norm_num, by norm_num⟩ h6
         (by norm_num) hk6 (by norm_num) bnum_six hA
     · -- Range II: Féray–Śniady with `A = k`
@@ -2302,7 +2301,7 @@ theorem tail_term_le (β : Nat.Partition N) (F : Matrix (Fin N) (Fin N) ℂ) {k 
   · push Not at h6
     have hk6 : (1 / 10 ^ 6 : ℝ) * s ^ 2 < k := by rw [← hNs]; exact h6
     by_cases h2 : (k : ℝ) ≤ 1 / 100 * N
-    · -- Range IIIb: `paper/paper.tex` with `α = 1/100`
+    · -- Range IIIb: Frobenius-hook Naruse bound with `α = 1/100`
       have hR : (682 / 100 : ℝ) ^ 2 * x ^ 2 ≤ (995 / 1000) ^ 2 * k := by
         rw [hx2]
         have h1 : (682 / 100 : ℝ) ^ 2 * z ^ 2 ≤ (995 / 1000) ^ 2 * (1 / 10 ^ 6) := by
@@ -2314,7 +2313,7 @@ theorem tail_term_le (β : Nat.Partition N) (F : Matrix (Fin N) (Fin N) ℂ) {k 
           _ ≤ (995 / 1000) ^ 2 * k := by gcongr
       exact tail_case_naruse β F hkN hs7 hs0 hNs hk4 hHm ⟨by norm_num, by norm_num⟩ h2
         (by norm_num) (by rw [hNs] at h2; linarith) (by norm_num) bnum_hundred hR
-    · -- Range IIIc: `paper/paper.tex` with `α = 1`
+    · -- Range IIIc: Frobenius-hook Naruse bound with `α = 1`
       push Not at h2
       have hk' : (1 / 100 : ℝ) * s ^ 2 < k := by rw [← hNs]; exact h2
       have hR : (399 : ℝ) ^ 2 * x ^ 2 ≤ (995 / 1000) ^ 2 * k := by
@@ -2394,7 +2393,7 @@ theorem box_le_of_sqrt {n : ℕ} {s : ℝ} {W H : ℝ} (hs0 : 0 ≤ s) (hNs : (N
     calc (n : ℝ) ≤ 1000 / 999 * s ^ 2 := hnN
       _ ≤ (10006 / 10000) ^ 2 * s ^ 2 := by gcongr; norm_num
 
-/-- **Range I** in `paper/paper.tex`: the supports `k ≤ 4.0781 √N`, through the refined
+/-- **Range I**: the supports `k ≤ 4.0781 √N`, through the refined
 Féray–Śniady bound and the fixed-point-free exponential formula. -/
 theorem range_one_le (β : Nat.Partition N) (F : Matrix (Fin N) (Fin N) ℂ) {s z : ℝ} {L : ℕ}
     (hs7 : 10 ^ 7 ≤ s) (hNs : (N : ℝ) = s ^ 2) (hz0 : 0 ≤ z) (hxz : frobNorm F = z * s)
@@ -2505,7 +2504,7 @@ theorem tail_sum_le (β : Nat.Partition N) (F : Matrix (Fin N) (Fin N) ℂ) {s z
         exact_mod_cast (by omega : N + 1 - 2 ≤ N)
     _ = frobNorm F ^ 2 / s := by rw [hNs]; field_simp
 
-/-- **`paper/paper.tex`** (sharp subdiagram derangement bound): for `n ≥ 10^20`,
+/-- **Sharp subdiagram derangement bound**: for `n ≥ 10^20`,
 `0.999 n ≤ N ≤ n`, `β ⊢ N` with `β₁ ≤ 4.076 √n` and `β'₁ ≤ √n`, and every `F` with zero
 diagonal and `‖F‖_F ≤ 0.201 N^{1/3}`, `Re I_β(1 + F) ≤ exp(75 ‖F‖_F² / √N)`. The matrix `F`
 need not be Hermitian. -/
@@ -2573,10 +2572,10 @@ end Main
 
 end SharpMain
 
-/-! ### The `paper/paper.tex` -/
+/-! ### Corollary at `c_eff = 0.045`, `c_der = 96` -/
 
-/-- **`paper/paper.tex` derangement bound**, as a
-corollary of `derangement_bound_`paper/paper.tex`. -/
+/-- **Subdiagram derangement bound at `c_eff = 0.045`, `c_der = 96`**, as a
+corollary of `derangement_bound_0431`. -/
 theorem derangement_bound_0423 {n : ℕ} (hn : 10 ^ 20 ≤ n) {N : ℕ}
     (hN1 : (999 : ℝ) / 1000 * n ≤ N) (hN2 : N ≤ n) (β : Nat.Partition N)
     (hW : ((YoungDiagram.ofPartition β).rowLen 0 : ℝ) ≤ (1019 / 250 : ℝ) * Real.sqrt n)

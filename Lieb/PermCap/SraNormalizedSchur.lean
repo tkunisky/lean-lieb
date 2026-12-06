@@ -20,7 +20,7 @@ import Mathlib.Topology.Instances.Matrix
 # Haar probability measure on the unitary group, and dominance of Young diagrams
 
 Infrastructure for the flag integral and Sra's monotonicity of
-normalized Schur functions under dominance.
+normalized Schur functions under dominance (Sra 2016, Theorem 2).
 
 ## Main definitions
 

@@ -36,7 +36,7 @@ sequences bounds the number of excited diagrams by `∏_p binom(ℓ_p + δ - 1, 
 multinomial theorem, `k^k / k! ≤ e^k` and `r ≤ √k` turn this into `(e (1 + 2 δ / √k))^k`.
 
 Naruse's skew hook length formula itself is stated as the proposition `NaruseFormula` and
-proved here only for `μ = ⊥` and `μ = ν`; the skew-dimension bound `paper/paper.tex` is proved from the upper
+proved here only for `μ = ⊥` and `μ = ν`; the skew-dimension bound is proved from the upper
 bound in Naruse's formula.
 
 ## Main definitions
@@ -61,7 +61,7 @@ bound in Naruse's formula.
 * `Lieb.sum_excitedDiagrams_prod_hookLength_le`: the Naruse sum is at most
   `((W + H - 1) e (1 + 2 δ / √k))^k`.
 * `Lieb.naruseFormula_bot`, `Lieb.naruseFormula_self`: Naruse's formula for `μ = ⊥` and `μ = ν`.
-* `Lieb.skewSYTCount_div_le_of_naruse_le`: `paper/paper.tex` from the upper bound in Naruse's formula.
+* `Lieb.skewSYTCount_div_le_of_naruse_le`: the skew-dimension bound from the upper bound in Naruse's formula.
 -/
 
 public section
@@ -1137,7 +1137,7 @@ end StairsBound
 
 section NaruseBound
 
-/-- **Naruse's skew hook length formula** for `μ ≤ ν`, as a
+/-- **Naruse's skew hook length formula** for `μ ≤ ν` ([MPP 2018, Theorem 1.2]), as a
 proposition:
 `f^{ν/μ} / f^ν = (N^{\underline k})⁻¹ ∑_{E ∈ 𝓔(ν, μ)} ∏_{u ∈ E} h_ν(u)` with `N = |ν|`, `k = |μ|`.
 This file proves it for `μ = ⊥` and `μ = ν` only. -/
@@ -1216,7 +1216,7 @@ theorem skewSYTCount_div_le_of_naruse_le {ν μ : YoungDiagram} {W H δ : ℕ}
   rw [heq]
   exact mul_le_mul_of_nonneg_left hS (inv_nonneg.2 hD.le)
 
-/-- `paper/paper.tex` from Naruse's formula `NaruseFormula ν μ`. -/
+/-- Skew-dimension bound from Naruse's formula `NaruseFormula ν μ`. -/
 theorem skewSYTCount_div_le_of_naruseFormula {ν μ : YoungDiagram} {W H δ : ℕ}
     (hN : 1 ≤ ν.card) (hW : ν.rowLen 0 ≤ W) (hH : ν.colLen 0 ≤ H) (hδ : durfeeRank ν ≤ δ)
     (hμ : μ ≤ ν) (hk : 1 ≤ μ.card) (hkN : μ.card ≤ ν.card) (hNaruse : NaruseFormula ν μ) :

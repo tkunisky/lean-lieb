@@ -13,13 +13,13 @@ public import Lieb.Derangement.SharpDerangement
 import Mathlib.Data.Fin.Tuple.Sort
 
 /-!
-# The certified explicit-order engine (Stage E1, `n ≥ 10^240`)
+# The certified explicit-order engine (`n ≥ 10^240`)
 
 This file proves that no bounded-box partition violates permanental dominance at any order
 `n ≥ 10^240`, given the permanent cap `log per A < 0.7 √n log n`.
 
-The certificate is a simplification in `paper/paper.tex` that the derangement constant
-`c_eff = 0.201` in `paper/paper.tex` makes possible. The heavy/light split in `paper/paper.tex` is replaced by
+The certificate is a simplification of the explicit-order engine in `paper/paper.tex` that the
+derangement constant `c_eff = 0.201` makes possible. The heavy/light split is replaced by
 the weighted pinching `Q ⪯ (1 + ε) Q_HH ⊕ (1 + ε⁻¹) Q_LL`, which puts no heavy block into the
 bulk. Two spectral bands then suffice in place of thirteen: `(τ²⁸, τ⁵⁴]`, whose light block is
 bounded through its top eigenvalue, and `(τ⁵⁴, ∞)`, whose light block is bounded by its trace,
@@ -29,10 +29,10 @@ where `τ = n^{1/240}`.
 
 * `CertifiedEngine.twoBand_decomposition`: the two-band decomposition for general thresholds
   `B ≤ B₂`, weight `ε` and heavy-set size `M`.
-* `CertifiedEngine.decouple_step`: the decoupling in `paper/paper.tex` with the derangement bound
-  in `paper/paper.tex` on the bulk and a spike bound with any constant `C_sp`.
-* `CertifiedEngine.giant_trace_mul_le_`paper/paper.tex`, `CertifiedEngine.bulk_sum_le`: the spectral sums.
-* `no_boundedBox_violation_`paper/paper.tex`: the Stage E1 theorem, with `log I_λ(A) < 0.85 log per A`.
+* `CertifiedEngine.decouple_step`: weighted Gram decoupling with the sharp derangement bound
+  on the bulk and a spike bound with any constant `C_sp`.
+* `CertifiedEngine.giant_trace_mul_le_0423`, `CertifiedEngine.bulk_sum_le`: the spectral sums.
+* `no_boundedBox_violation_0423`: the main theorem of this file, with `log I_λ(A) < 0.85 log per A`.
 -/
 
 open Finset Matrix
@@ -252,7 +252,7 @@ variable {n : ℕ}
 
 /-- **Two-band decomposition with weighted pinching.** Let `A` be a PSD correlation matrix with
 eigenvalues `α_j`, and let `0 < B ≤ B₂`. Split the giant spectrum `α_j > B` into the bands
-`(B, B₂]` and `(B₂, ∞)`, cut each band along a heavy set of size `M` (the layer-cake bound in `paper/paper.tex` controls the light diagonal mass `TL`), and dominate each band by
+`(B, B₂]` and `(B₂, ∞)`, cut each band along a heavy set of size `M` (the layer-cake bound controls the light diagonal mass `TL`), and dominate each band by
 `(1 + ε) Q_HH ⊕ (1 + ε⁻¹) Q_LL`. The heavy parts form the spike `Qtot` (a Gram matrix of width
 `k₁ + k₂`), and the bulk with the light parts forms `Ptot`. With `T = ∑_{α_j > B} α_j` and
 `s² = 1 + ε`, this records every bound used by the certification. -/
@@ -604,7 +604,7 @@ section Decouple
 
 variable {n : ℕ}
 
-/-- **The decoupling step** (`paper/paper.tex` with `θ_i = q_i^{-1/2}`, the derangement bound in `paper/paper.tex` on every principal block of the bulk, and a spike bound with constant `C_sp`). If
+/-- **The decoupling step** (weighted Gram decoupling with `θ_i = q_i^{-1/2}`, the sharp derangement bound on every principal block of the bulk, and a spike bound with constant `C_sp`). If
 `A ⪯ Ptot + Qtot` with `Qtot` a Gram matrix of width `k`, `1000 k λ₁ ≤ n`, and the off-diagonal
 Frobenius mass `F2` of `Ptot` satisfies `√F2 ≤ 0.201 (0.999 n)^{1/3}`, then
 `log I_λ(A) ≤ ∑ (√q_i + (Ptot_ii - 1)₊) + 75 F2 / √(0.999 n) + C_sp (∑ q_i + ∑ √q_i)`. -/
@@ -690,7 +690,7 @@ section SpectralSums
 
 variable {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
 
-/-- **Giant trace via the continuous Good-Set bound** (`paper/paper.tex` at `θ = 30`,
+/-- **Giant trace via the continuous Good-Set bound** (at `θ = 30`,
 `t₀ = 1/50`, `ε = 47/100`): for `B ≥ 3100` and `0 ≤ λ ≤ log B - 21`,
 `λ ∑_{α_j > B} α_j ≤ (62000/13959) log per A`. -/
 theorem giant_trace_mul_le_0423 (hA : A.PosSemidef) (hdiag : ∀ i, A i i = 1) {B lam : ℝ}
@@ -1070,7 +1070,7 @@ theorem prefix_tail_c_0423 {C kg Mt : ℝ} (hτ : 10 ≤ τ) (hP1 : 1 ≤ P) (hC
       mul_le_mul (by linarith) h1 hpos (by norm_num)
 
 /-- The right side of the unified prefix bound at `u_cut = 24 ℓ` is at most
-`0.`paper/paper.tex``: the Cauchy–Schwarz term is at most `0.`paper/paper.tex`` and the three tail terms together
+`0.04408 P`: the Cauchy–Schwarz term is at most `0.04308 P` and the three tail terms together
 at most `0.001 P`. -/
 theorem prefix_rhs_le_0423 {kg Mt : ℝ} (hτ : 10 ≤ τ) (hℓ : 23 / 10 ≤ ℓ) (hℓτ : ℓ ≤ τ)
     (hexp : Real.exp ℓ = τ) (hPτ : τ ^ 20 ≤ P) (hT : T ≤ 1024 / 10000 * P)
@@ -1138,7 +1138,7 @@ theorem prefix_rhs_le_0423 {kg Mt : ℝ} (hτ : 10 ≤ τ) (hℓ : 23 / 10 ≤ �
   linarith
 
 /-- **The final contradiction at `n ≥ 10^240`**: with the trace `T ≤ 0.1024 P`, the square-root
-sum at most `(17/16) · 0.`paper/paper.tex``, the diagonal excess and the derangement term at most
+sum at most `(17/16) · 0.04408 P`, the diagonal excess and the derangement term at most
 `P / 1000` each, the decoupled bound gives `log I_λ(A) < 0.85 P < P`. -/
 theorem final_arith_0423 {TL₁ TL₂ D F2 c Qtr Qsq : ℝ} (hτ : 10 ≤ τ) (hℓτ : ℓ ≤ τ)
     (hP0 : 0 < P) (hPlo : 47 / 4000 * (201 / 1000 * τ ^ 80) ≤ P) (hT : T ≤ 1024 / 10000 * P)
@@ -1189,9 +1189,9 @@ end CertifiedEngine
 
 open CertifiedEngine QualAssembly
 
-/-! ### Stage E1: no bounded-box violation at `n ≥ 10^240` -/
+/-! ### No bounded-box violation at `n ≥ 10^240` -/
 
-/-- **Stage E1: explicit finite-order dominance for bounded-box partitions at `n ≥ 10^240`**. Let `n ≥ 10^240`, let `A`
+/-- **Explicit finite-order dominance for bounded-box partitions at `n ≥ 10^240`**. Let `n ≥ 10^240`, let `A`
 be an `n × n` PSD correlation matrix, and let `p ⊢ n` be a bounded-box partition (height `h` with
 `h² ≤ n`, width at most `(1019/250) √n`). If a violation `per A < I_p(A)` would force the
 permanent cap `log per A < 0.7 √n log n` (and the top-eigenvalue cap `α_j ≤ n^{0.51}`, which this
@@ -1200,8 +1200,8 @@ certificate does not need), then `I_p(A) ≤ per A`.
 The certificate: the spectrum above `τ²⁸` (`τ = n^{1/240}`) is split into the bands `(τ²⁸, τ⁵⁴]`
 and `(τ⁵⁴, ∞)`; each band is cut along a heavy set of size `⌈log per A⌉` and dominated by
 `(1 + ε) Q_HH ⊕ (1 + ε⁻¹) Q_LL` with `ε = 33/256`. The giant trace is bounded by the continuous
-Good-Set bound in `paper/paper.tex`, the heavy square-root sum by the unified prefix bound in `paper/paper.tex`,
-the light parts by the layer-cake bound in `paper/paper.tex`, the spike by the Naruse bound in `paper/paper.tex` (`C_spike = 4.91`), and the bulk by the derangement bound in `paper/paper.tex`
+Good-Set bound, the heavy square-root sum by the unified prefix bound,
+the light parts by the layer-cake bound, the spike by the Naruse bound (`C_spike = 4.91`), and the bulk by the derangement bound
 (`c_eff = 0.201`, `c_der = 75`). The resulting bound is `log I_p(A) < 0.85 log per A`. -/
 theorem no_boundedBox_violation_0423 (n : ℕ) (hn : 10 ^ 240 ≤ n)
     (A : Matrix (Fin n) (Fin n) ℂ) (hA : A.PosSemidef) (hdiag : ∀ i, A i i = 1)

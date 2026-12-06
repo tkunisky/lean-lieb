@@ -16,7 +16,8 @@ public import Lieb.Rep.NaruseProof
 # Soundness of product-input restricted-type certificates
 
 This file formalizes the soundness of the product-input restricted-type certificate verifier
-used in `paper/paper.tex`/prices.py`, `paper/paper.tex`/mixed_height.py`, and `paper/paper.tex`.
+used in `paper/paper.tex`, `certificates/verifiers/product_input/d12_even/prices.py`, `certificates/verifiers/product_input/d12_even/recheck.py`,
+`certificates/verifiers/product_input/d13_packed/mixed_height.py`, and `certificates/verifiers/product_input/d13_w18/verify_type.py`.
 
 For a first-row width `q ≥ 2`, tail height `r` (`1 ≤ r`, `r + 1 ≤ q`), and a restricted long
 type `γ` with `γ.colLen 0 ≤ r` and `γ.rowLen 0 ≤ q`, mixed sectors are indexed by legal
@@ -271,7 +272,8 @@ where `V = ∏_{x ∈ Z} (q + c(x)) / (q - c(x))`. -/
     (∑ J ∈ Z.powersetCard k,
       (sliceWeight J Z : ℝ) * Real.sqrt (∏ x ∈ J, ((q : ℝ) - (boxContent x : ℝ)))) ^ 2
 
-/-- Rational dyadic-grid lower bound `slice_gains(Z, grid)[k - 1]` for `sharedSchmidtGain`, obtained by replacing each `√(q - c)` with `⌊grid √(q - c)⌋ / grid`. -/
+/-- Rational dyadic-grid lower bound `slice_gains(Z, grid)[k - 1]` for `sharedSchmidtGain`
+(`certificates/verifiers/product_input/d12_even/slices.py`), obtained by replacing each `√(q - c)` with `⌊grid √(q - c)⌋ / grid`. -/
 @[expose] def sliceGainRat (q k : ℕ) (Z : Finset (ℕ × ℕ)) (grid : ℕ := 4096) : ℚ :=
   ((∏ x ∈ Z, (((q : ℚ) + (boxContent x : ℚ)) / ((q : ℚ) - (boxContent x : ℚ)))) /
       ((q.choose k : ℕ) : ℚ)) *
@@ -279,7 +281,7 @@ where `V = ∏_{x ∈ Z} (q + c(x)) / (q - c(x))`. -/
       sliceWeight J Z *
         ∏ x ∈ J, ((Nat.sqrt (grid ^ 2 * ((q : ℤ) - boxContent x).toNat) : ℚ) / (grid : ℚ))) ^ 2
 
-/-- The full-strip marked matching moment `v_k(S) = moments(q, q, S)[k]`:
+/-- The full-strip marked matching moment `v_k(S) = moments(q, q, S)[k]` (`certificates/verifiers/product_input/d10_marked/fast.py`, `certificates/verifiers/product_input/d12_even/prices.py`):
 `(1 / C(q, k)²) ∑_{J ⊆ S, |J| = k} w(J, S) ∏_{x ∈ J} (2q - |S| + c(x)) / (q - c(x))`. -/
 @[expose] def markedMoment (q k : ℕ) (S : Finset (ℕ × ℕ)) : ℚ :=
   (1 / (((q.choose k : ℕ) : ℚ) * ((q.choose k : ℕ) : ℚ))) *
@@ -316,8 +318,8 @@ supported on `S ⊇ J`, equal to `w(J, S) ∏_{x ∈ J} (2q - |S| + c(x)) / (q +
   if ∃ y ∈ ν.cells \ μ.cells, y.2 = x.2 then 0
   else ∏ y ∈ ν.cells \ μ.cells, (1 + 1 / ((boxContent y : ℚ) - (boxContent x : ℚ)))
 
-/-- The exact transposed ordinary-projector eigenvalue `b_ν(T)` (`paper/paper.tex`/replay.py`,
-`paper/paper.tex`) for a horizontal `p`-strip addition `ν` of `μ` and a legal removal `T` of `μ` (`|T| ≤ p`). -/
+/-- The exact transposed ordinary-projector eigenvalue `b_ν(T)` (`paper/paper.tex`, `certificates/verifiers/product_input/core_signed/replay.py`)
+for a horizontal `p`-strip addition `ν` of `μ` and a legal removal `T` of `μ` (`|T| ≤ p`). -/
 @[expose] def transposedProjEig (q p : ℕ) (μ ν : YoungDiagram) (T : Finset (ℕ × ℕ)) : ℚ :=
   (hookDimQ ν / ((((μ.card + p).choose p : ℕ) : ℚ) * hookDimQ μ)) *
     (1 / ((p.descFactorial T.card : ℕ) : ℚ)) *
@@ -354,7 +356,7 @@ theorem mem_horizAdditions {μ ν : YoungDiagram} {p : ℕ} :
       omega
     exact ⟨⟨ν.toPartition hνcard, YoungDiagram.ofPartition_toPartition hνcard⟩, hhor⟩
 
-/-- The canonical set of negative ordinary outputs `minus_outputs(γ, J)`:
+/-- The canonical set of negative ordinary outputs `minus_outputs(γ, J)` (`certificates/verifiers/product_input/d13_w18/verify_type.py`):
 all horizontal `(q - |J|)`-strip additions `ν` of `γ \ J` whose transposed projector eigenvalue
 on the full remaining strip `Z(γ) \ J` is strictly negative. -/
 @[expose] noncomputable def canonicalNegOutputs (q : ℕ) (γ : YoungDiagram) (J : Finset (ℕ × ℕ)) :
@@ -364,7 +366,7 @@ on the full remaining strip `Z(γ) \ J` is strictly negative. -/
     exact (horizAdditions (removeDiag γ J) (q - J.card)).filter fun ν =>
       transposedProjEig q (q - J.card) (removeDiag γ J) ν (fullStrip γ \ J) < 0
 
-/-- The signed residual column
+/-- The signed residual column (`certificates/verifiers/product_input/core_signed/replay.py`, `certificates/verifiers/product_input/d12_even/recheck.py`, `certificates/verifiers/product_input/d13_w18/verify_type.py`)
 for a marked removal `J` and an arbitrary subset `negOutputs` of horizontal `(q - |J|)`-strip
 additions of `γ \ J`. -/
 @[expose] noncomputable def signedResidualCol (q : ℕ) (γ : YoungDiagram) (J : Finset (ℕ × ℕ))
@@ -384,7 +386,7 @@ inductive ProductPriceTerm (q : ℕ) where
   /-- Signed residual comparison at marked removal `J` (`1 ≤ |J| < q`, `r` column). -/
   | signedResidual (J : Finset (ℕ × ℕ))
 
-/-- Exact nonnegative rational price list for a restricted type. -/
+/-- Exact nonnegative rational price list for a restricted type (`certificates/verifiers/product_input/d13_w18/verify_type.py`). -/
 abbrev ProductTypeCert (q : ℕ) := List (ProductPriceTerm q × ℚ)
 
 /-- Legality of a `ProductPriceTerm q` for a restricted long type `γ`. -/
@@ -394,7 +396,7 @@ abbrev ProductTypeCert (q : ℕ) := List (ProductPriceTerm q × ℚ)
   | .signedResidual J => IsLegalRemoval γ J ∧ 1 ≤ J.card ∧ J.card < q
 
 /-- The nonnegative-expectation mixed-sector column `col(t, S)` of a certificate term `t`
-(matching `paper/paper.tex`/recheck.py`, where `∑_S y(S) col(t, S) ≥ 0` on product
+(matching `certificates/verifiers/product_input/d12_even/prices.py` and `certificates/verifiers/product_input/d12_even/recheck.py`, where `∑_S y(S) col(t, S) ≥ 0` on product
 inputs). -/
 @[expose] noncomputable def productPriceCol (q : ℕ) (γ : YoungDiagram) :
     ProductPriceTerm q → Finset (ℕ × ℕ) → ℝ
@@ -407,7 +409,7 @@ inputs). -/
 
 /-- The additive mixed-sector certificate evaluation `eval(t, S) = -col(t, S)`: on product inputs
 `∑_S y(S) eval(t, S) ≤ 0`, so `gap(q, r, S) + ∑ w_t eval(t, S) ≥ 0` (equivalently
-`gap(q, r, S) - ∑ w_t col(t, S) ≥ 0` as in `paper/paper.tex`) certifies `∑_S y(S) gap(S) ≥ 0`. -/
+`gap(q, r, S) - ∑ w_t col(t, S) ≥ 0` as in `certificates/verifiers/product_input/d12_even/recheck.py`) certifies `∑_S y(S) gap(S) ≥ 0`. -/
 @[expose] noncomputable def productTermEval (q : ℕ) (γ : YoungDiagram)
     (t : ProductPriceTerm q) (S : Finset (ℕ × ℕ)) : ℝ :=
   -productPriceCol q γ t S
@@ -1240,7 +1242,7 @@ theorem vandProd_shift_eq_sliceWeight_mul {m : ℕ} {K S : Finset (ℕ × ℕ)} 
   rw [← hsw] at hdiv
   exact (div_eq_iff hv_ne).1 hdiv
 
-/-- **Row-sum identity for `paper/paper.tex`'s inverse matrix `B`**:
+/-- **Row-sum identity for the inverse branching matrix `B`**:
 for `S` with injective `boxContent` and `S.card ≤ p`,
 `∑_{K ⊆ S} (-1)^{|S| - |K|} w(K, S) ∏_{x ∈ K} (q + p - |S| + c(x)) ∏_{x ∈ S \ K} (q - 1 + c(x)) = p^{\underline{|S|}}`. -/
 theorem sum_cohMatB_num_eq_descFactorial (q p : ℕ) {S : Finset (ℕ × ℕ)}
@@ -1778,7 +1780,7 @@ theorem sum_sliceWeight_powersetCard {X : Finset (ℕ × ℕ)}
     exact_mod_cast (by rw [← hch, mul_assoc] : m.choose k * (k.factorial * (m - k).factorial) = m.factorial)
   linarith
 
-/-- The coherent branching matrix `C_{R, S}` in `paper/paper.tex` equation (2). -/
+/-- The coherent branching matrix `C_{R, S}`. -/
 @[expose] def cohMatC (q p : ℕ) (R S : Finset (ℕ × ℕ)) : ℚ :=
   if S ⊆ R then
     sliceWeight S R * ((p.descFactorial S.card : ℕ) : ℚ) /
@@ -1787,7 +1789,7 @@ theorem sum_sliceWeight_powersetCard {X : Finset (ℕ × ℕ)}
         (((q + p : ℤ) - 1 - (S.card : ℤ) + boxContent x : ℤ) : ℚ))
   else 0
 
-/-- The inverse triangular matrix `B_{S, K}` in `paper/paper.tex` equation (3). -/
+/-- The inverse triangular matrix `B_{S, K}`. -/
 @[expose] def cohMatB (q p : ℕ) (S K : Finset (ℕ × ℕ)) : ℚ :=
   if K ⊆ S then
     (-1 : ℚ) ^ (S.card - K.card) * sliceWeight K S / ((p.descFactorial S.card : ℕ) : ℚ) *
@@ -2249,7 +2251,7 @@ theorem sum_cohMatB_mul_sliceWeight (q p : ℕ) {J S : Finset (ℕ × ℕ)}
     have hnot : ¬ J ⊆ K := fun h => hJS (h.trans (Finset.mem_powerset.1 hK))
     simp [hnot]
 
-/-- **Dyadic-grid rational lower bound**: for `γ.rowLen 0 = q`, `γ.colLen 0 < q`,
+/-- **Dyadic-grid rational lower bound** (`certificates/verifiers/product_input/d12_even/slices.py`): for `γ.rowLen 0 = q`, `γ.colLen 0 < q`,
 `Z = fullStrip γ`, `1 ≤ k < q`, and `grid ≥ 1`, `sliceGainRat q k Z grid ≤ sharedSchmidtGain q k Z`. -/
 theorem sliceGainRat_le_sharedSchmidtGain {q k grid : ℕ} {γ : YoungDiagram}
     (hrow : γ.rowLen 0 = q) (hcol : γ.colLen 0 < q) (hgrid : 1 ≤ grid) :
@@ -19797,7 +19799,7 @@ private theorem pieriComb_immanant_nonneg_of_productCerts' {t q n r q1 : ℕ} (h
   subst h
   exact pieriComb_immanant_nonneg_of_productCerts hr hrq hq1 hcerts β hβr hβq1 A hA
 
-/-- **Main soundness theorem for product-input restricted-type certificates** (`paper/paper.tex`): if every restricted long type `γ` with height `≤ r` and width `≤ λ_2`
+/-- **Main soundness theorem for product-input restricted-type certificates** (Theorem 5.7 in `paper/paper.tex`): if every restricted long type `γ` with height `≤ r` and width `≤ λ_2`
 admits a valid nonnegative rational certificate `cert : ProductTypeCert λ_1`, then `I_λ(A)` is
 bounded above by a convex combination of `I_ν(A)` over partitions `ν` of height `≤ r` for every
 positive semidefinite matrix `A`. -/

@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Sra's theorem, the Pieri rule, and the normalized Schur bound
 
 An elementary proof, with no unitary groups and no Harish-Chandra–Itzykson–Zuber integral, of
-Sra's monotonicity of normalized Schur polynomials under dominance (`EXT-2`; S. Sra, "On
+Sra's monotonicity of normalized Schur polynomials under dominance (S. Sra, "On
 inequalities for normalized Schur functions", Eur. J. Combin. 51 (2016), Theorem 2), of the Pieri
 rule, and of the normalized Schur bound in `paper/paper.tex`.
 
@@ -924,7 +924,7 @@ theorem schurPoly_mul_le_of_dominates {ν μ : YoungDiagram} {d : ℕ} (hcard : 
   simp only [hφ, hz0] at h0
   linarith
 
-/-- **Sra's theorem**: normalized Schur polynomials increase along
+/-- **Sra's theorem** (Sra 2016, Theorem 2): normalized Schur polynomials increase along
 the dominance order. -/
 theorem sra_normalized_schur_le {ν μ : YoungDiagram} {d : ℕ} (hcard : ν.card = μ.card)
     (hν : ν.colLen 0 ≤ d) (hμ : μ.colLen 0 ≤ d)

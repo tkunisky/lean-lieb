@@ -49,7 +49,7 @@ No Lie theory, Cauchy identity or RSK is used.
 * `Lieb.card_labelCount_one_eq_sytCount`: standard tableaux are the semistandard tableaux of weight
   `(1, …, 1)`.
 
-The flag integral `paper/paper.tex` and the sharp squarefree fraction `paper/paper.tex` are not formalized here.
+The unitary flag integral and the sharp squarefree fraction bound of `paper/paper.tex` are not formalized here.
 -/
 
 public section

@@ -34,7 +34,7 @@ This file completes the bounded-box programme in `paper/paper.tex` for wide diag
 
 * `Lieb.jmProd_mul_centralIdempotent`: the Jucys–Murphy eigenvalue on `e_β e_ν`.
 * `Lieb.sum_pieriCoeff_eq_pieriEval`: the Pieri evaluation of the matching columns.
-* `Lieb.identity_`paper/paper.tex`: the rational identity in `paper/paper.tex`.
+* `Lieb.identity_0070`: the rational identity in `paper/paper.tex`.
 * `Lieb.sum_lEval_eq_of_eventually`, `Lieb.tail_tests`: invariance and positivity of the functional.
 * `Lieb.width_drop_immanant_le_twenty`: the width-drop theorem at `C_* = 20`.
 * `Lieb.normImmanant_le_permanent_of_wide_twenty`: `I_λ ≤ per` for wide diagrams.
@@ -1072,7 +1072,7 @@ theorem rect_crossing_test (hr : 1 ≤ r) (ha : 20 * r ≤ a) {d : ℕ} (hd : d 
   exact crossing_test hr ha _ hg ((natDegree_rectPoly_le _ _ _).trans (by omega))
     (pow_le_eval_rectPoly (by omega)) hk
 
-/-- **The `paper/paper.tex` tests for a general tail at `a ≥ 20 r`.** For
+/-- **The tail tests for a general tail at `a ≥ 20 r`.** For
 `Q(u) = (-1)^d (u - a)^{\underline d} ∏_{j<m} (u - a + c_j)` with `d + m = r` and `c_j ≥ j + 1`:
 `Q(a - 1/2) > 0`, and `Q(z) - (-1)^k r^{\overline k} L[Q / u^{\underline k}] ≥ 0` for all `k ≥ 1`. -/
 theorem tail_tests (hr : 1 ≤ r) (ha : 20 * r ≤ a) (d m : ℕ) (hdm : d + m = r) (c : ℕ → ℝ)

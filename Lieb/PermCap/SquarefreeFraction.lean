@@ -35,7 +35,7 @@ over ordered partitions `(S_0, …, S_{m-1})` of `C` of `∏_j wt(r_j, S_j)`. Wh
 * Peeling off `S_0 = T`, induction, AM–GM and `ε → 0` give the recursion for `K`.
 
 The product `K` telescopes to `∏_i λ_i! / λ_i^{λ_i}`, and the flag integral of
-`Lieb.PermCap.FlagIntegral` integrates the one-flag bound to `paper/paper.tex`.
+`Lieb.PermCap.FlagIntegral` integrates the one-flag bound to the sharp squarefree fraction inequality.
 -/
 
 public section
@@ -1003,7 +1003,7 @@ theorem schurPoly_eigenvalues_congr {n : ℕ} (μ : YoungDiagram) {M M' : Matrix
   subst h
   rfl
 
-/-- **`paper/paper.tex`, the sharp squarefree fraction**: for `A ⪰ 0` with spectrum `α`,
+/-- **The sharp squarefree fraction inequality**: for `A ⪰ 0` with spectrum `α`,
 `f^p I_p(A) ≤ s_p(α) ∏_i λ_i! / λ_i^{λ_i}`. -/
 theorem spechtChar_one_mul_normImmanant_le_squarefreeFrac_mul_schurPoly {n : ℕ}
     (p : Nat.Partition n) {A : Matrix (Fin n) (Fin n) ℂ} (hA : A.PosSemidef) :
@@ -1049,7 +1049,7 @@ theorem spechtChar_one_mul_normImmanant_le_squarefreeFrac_mul_schurPoly {n : ℕ
           ∂unitaryHaar n) := mul_le_mul_of_nonneg_left hmono hs1
     _ = _ := by ring
 
-/-- `paper/paper.tex` divided by `f^p = χ^p(1) > 0`: `I_p(A) ≤ s_p(α) ∏_i (λ_i!/λ_i^{λ_i}) / f^p`. -/
+/-- The sharp squarefree fraction inequality divided by `f^p = χ^p(1) > 0`: `I_p(A) ≤ s_p(α) ∏_i (λ_i!/λ_i^{λ_i}) / f^p`. -/
 theorem normImmanant_le_squarefreeFrac_mul_schurPoly_div {n : ℕ} (p : Nat.Partition n)
     {A : Matrix (Fin n) (Fin n) ℂ} (hA : A.PosSemidef) :
     (normImmanant p A).re ≤

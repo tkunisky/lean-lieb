@@ -1125,7 +1125,7 @@ theorem exists_diagonal_factor {k n : ℕ} (W : Matrix (Fin k) (Fin n) ℂ) :
     rw [e, h]
     rfl
 
-/-- **`paper/paper.tex` (rank-`k` spike bound, `M5`)**: for every box constant `C_box ≥ 1` there are
+/-- **Rank-`k` spike bound**: for every box constant `C_box ≥ 1` there are
 `C_spike > 0` and `N₀` such that for `n ≥ N₀`, every `p ⊢ n` with `p₁ ≤ C_box √n` and
 `p'₁ ≤ √n`, and every PSD `Q = Wᴴ W` with `W` of size `k × n` and `k p₁ ≤ n / 2`,
 `Re I_p(1 + Q) ≤ exp(C_spike tr Q)`. One may take `C_spike = 8e(1 + 2 C_box²)`. -/
@@ -1182,7 +1182,7 @@ theorem exists_rank_factor {n : ℕ} {Q : Matrix (Fin n) (Fin n) ℂ} (hQ : Q.Po
     ← Fintype.sum_subtype_add_sum_subtype (fun j => ev j ≠ 0)
       (fun j => (ev j : ℂ) * (U x j * star (U y j))), h0, add_zero]
 
-/-- **`paper/paper.tex`, rank form**: the spike bound for every PSD `Q` with
+/-- **Rank-`k` spike bound, rank form**: the spike bound for every PSD `Q` with
 `rank(Q) p₁ ≤ n / 2`. -/
 theorem normImmanant_one_add_spike_le_of_rank (C_box : ℝ) (hC : 1 ≤ C_box) :
     ∃ C_spike > 0, ∃ N₀ : ℕ, ∀ (n : ℕ), N₀ ≤ n →

@@ -21,8 +21,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Elementary Féray–Śniady combinatorial engine
 
-Self-contained Lean 4 formalization of the finite-permutation combinatorics of Lemmas 2.3–2.6
-in `paper/paper.tex`:
+Self-contained Lean 4 formalization of the finite-permutation combinatorics behind the explicit
+Féray–Śniady character bound (Lemma 3.12 in `paper/paper.tex`). The labels Lemma 2.3 to Lemma 2.6
+below are local to this file:
 
 1. Cycle counts `numCycles` and transposition length `permLength` on `Equiv.Perm α`.
 2. Joint orbits `jointOrbits`, excess `excessO`, and orbit reduction (`exists_orbit_reduction`,

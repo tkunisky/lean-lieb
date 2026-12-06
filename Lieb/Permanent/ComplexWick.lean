@@ -761,7 +761,7 @@ theorem pathDelRatio₂_ge {A : Matrix (Fin (n + 2)) (Fin (n + 2)) ℂ} (hA : A.
 
 end PathM2
 
-/-! ### `paper/paper.tex`: Gaussian gradient floor -/
+/-! ### Gaussian gradient floor -/
 
 theorem integral_id_stdComplexGaussianOne : ∫ x, x ∂stdComplexGaussianOne = 0 := by
   simpa using integral_pow_mul_conj_pow_stdComplexGaussianOne 1 0
@@ -915,7 +915,7 @@ section GradientFloor
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Pointwise product formula behind `paper/paper.tex`. -/
+/-- Pointwise product formula behind the Gaussian gradient floor. -/
 theorem prod_factor_eq (η : ι → ℂ) {c : ℝ} (hc : 0 < c) (j k : ι) :
     ∏ l, ((if l = k then 1 else η l) * (if l = j then 1 else star (η l)) +
         (if ¬l = k ∧ ¬l = j then (c : ℂ) else 0)) =
@@ -964,7 +964,7 @@ theorem prod_factor_eq (η : ι → ℂ) {c : ℝ} (hc : 0 < c) (j k : ι) :
       ite_eq_right hjk, add_zero, star_div₀, hWs,
       mul_assoc]
 
-/-- Completing the square in `paper/paper.tex`. -/
+/-- Completing the square in the Gaussian gradient floor. -/
 theorem quadratic_prod_factor_ge (η u : ι → ℂ) {c : ℝ} (hc : 0 < c) :
     c * ∑ j, ‖u j‖ ^ 2 * ((∏ l, (‖η l‖ ^ 2 + c)) / (‖η j‖ ^ 2 + c) ^ 2) ≤
       (∑ j, star (u j) * ∑ k, (∏ l, ((if l = k then 1 else η l) *
@@ -1234,9 +1234,9 @@ theorem gaussianGradientFloor {m : ℕ} {c : ℝ} (hc : 0 < c)
           mul_le_mul_of_nonneg_left (hCS j) (sq_nonneg _)) hc.le
     _ ≤ _ := hQre
 
-/-! ### `paper/paper.tex`: good-set Frobenius differential inequality -/
+/-! ### Good-set Frobenius differential inequality -/
 
-/-- Per-index good-set bound combining `paper/paper.tex`–3. -/
+/-- Per-index good-set bound combining the path-deletion and Gaussian gradient estimates. -/
 theorem goodSet_one_sub_pathDelRatio_ge {m : ℕ} {A : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ}
     (hA : A.PosSemidef) (hdiag : ∀ i, A i i = 1) {t ε : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
     (hγ : 0 ≤ (1 - t)⁻¹ * (2 - 2 * ε - (1 - t)⁻¹)) {G : Finset (Fin (m + 2))}
@@ -1670,7 +1670,7 @@ theorem integral_normSq_coord {κ : Type*} [Fintype κ] (r : κ) :
     simpa using integral_norm_pow_stdComplexGaussianOne 1
 
 
-/-- **`paper/paper.tex`: rank-`k` Wick–Jensen permanent lower bound.** If `M = U Uᴴ` with
+/-- **Rank-`k` Wick–Jensen permanent lower bound.** If `M = U Uᴴ` with
 `U : Matrix (Fin m) (Fin k) ℂ` and `M i i > 0` for all `i`, then
 `log per M ≥ ∑ i, log M_ii + (m + k) log (1 + m / k) - (1 + γ) m`. -/
 theorem log_permanent_ge_of_rank_le {m k : ℕ} {M : Matrix (Fin m) (Fin m) ℂ}
@@ -1779,7 +1779,7 @@ theorem log_permanent_ge_of_rank_le {m k : ℕ} {M : Matrix (Fin m) (Fin m) ℂ}
     rw [hβk, sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
   rw [this]; exact hJ
 
-/-! ### `paper/paper.tex`: the exponential log-moment `ψ_c(y) = E log(c + y|z|²)` -/
+/-! ### The exponential log-moment `ψ_c(y) = E log(c + y|z|²)` -/
 
 /-- `ψ_c(y) = E log(c + y |z|²)` for `z` standard complex Gaussian (`|z|² ~ Exp(1)`). -/
 @[expose] noncomputable def logGaussMoment (c y : ℝ) : ℝ :=
@@ -1929,7 +1929,7 @@ theorem sum_mul_logGaussMoment_le {κ : Type*} (s : Finset κ) {c : ℝ} (hc : 0
   rw [e] at h
   exact h
 
-/-! ### `paper/paper.tex`: localized-Gaussian upper-tail permanent bound -/
+/-! ### Localized-Gaussian upper-tail permanent bound -/
 
 /-- Gram vectors adapted to the eigenbasis of a positive semidefinite matrix. -/
 theorem eigen_gram {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ} (hA : A.PosSemidef) :
@@ -2145,7 +2145,7 @@ theorem log_permanent_ge_localizedGaussian {n : ℕ} {A : Matrix (Fin n) (Fin n)
   rw [heval] at hJ
   linarith
 
-/-! ### `paper/paper.tex` consequence: prefix diagonal bound -/
+/-! ### Prefix diagonal bound -/
 
 /-- Principal blocks of a PSD correlation matrix have permanent at most the full permanent. -/
 theorem permanent_submatrix_le_of_corr {n m : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
@@ -2166,7 +2166,7 @@ theorem permanent_submatrix_le_of_corr {n m : ℕ} {A : Matrix (Fin n) (Fin n) �
   rw [hS, hSc] at hblock
   nlinarith
 
-/-- **`paper/paper.tex` prefix diagonal bound.** If `A ⪰ Q = U Uᴴ ⪰ 0` with `A` a PSD
+/-- **Prefix diagonal bound.** If `A ⪰ Q = U Uᴴ ⪰ 0` with `A` a PSD
 correlation matrix, `rank Q ≤ k`, and `q ≤ Q_ii` for all `i` in a set `S` of size `m ≥ 1`, then
 `q ≤ (e^{1+γ} k / m) exp (P / m)` with `P = log per A`. -/
 theorem le_of_prefix_diag {n k m : ℕ} {A Q : Matrix (Fin n) (Fin n) ℂ} (hA : A.PosSemidef)
@@ -2224,7 +2224,7 @@ theorem le_of_prefix_diag {n k m : ℕ} {A Q : Matrix (Fin n) (Fin n) ℂ} (hA :
         mul_le_mul_of_nonneg_right hq' (by positivity)
     _ = _ := by ring
 
-/-! ### `paper/paper.tex` consequence: heavy/light split -/
+/-! ### Heavy/light split -/
 
 /-- Majorant `G(u) = 2 e^u / u + e log u` used for the heavy/light tail sum. -/
 private noncomputable def tailMaj (u : ℝ) : ℝ := 2 * Real.exp u / u + Real.exp 1 * Real.log u
@@ -2377,7 +2377,7 @@ theorem sum_Ioc_exp_div_le {P u₀ : ℝ} (hu : 2 ≤ u₀) (hP : u₀ ^ 2 ≤ P
   linarith [mul_le_mul_of_nonneg_left hlogM (Real.exp_pos 1).le, Real.exp_pos 1]
 
 
-/-- **`paper/paper.tex` heavy/light split.** Let `σ` sort the diagonal of `Q` in
+/-- **Heavy/light split.** Let `σ` sort the diagonal of `Q` in
 nonincreasing order, `P = log per A ≥ u₀²` with `u₀ ≥ 2`, and `M = ⌊P / u₀⌋`. The heavy set
 `H = σ '' {m < M}` has `|H| ≤ P / u₀`, and the light diagonal mass
 `T_L = ∑_{m ≥ M} Q_{σ m, σ m}` satisfies `T_L ≤ e^{1+γ} k (3 e^{u₀} / u₀ + e (1 + log n))`. -/

@@ -45,7 +45,7 @@ No Lie algebra, Zariski density in general, or double-centralizer theorem is use
 ## Main results
 
 * `Lieb.schurPoly_one_mul_integral_flagMinorProd`: the general-`M` identity.
-* `Lieb.schurPoly_eq_unitaryHaar_flagMinorProd`: `paper/paper.tex` for Hermitian `M`.
+* `Lieb.schurPoly_eq_unitaryHaar_flagMinorProd`: the unitary flag integral for Hermitian `M`.
 * `Lieb.spechtChar_one_mul_normImmanant_eq_sum_subset`: inclusion–exclusion extraction of the
   squarefree coefficient, `f^p I_p(V^* V) = ∑_T (-1)^{n - |T|} Tr(p_p (∑_{i ∈ T} v_i v_i^*)^{⊗ n})`.
 * `Lieb.det_mul_eq_sum_det_submatrix`, `Lieb.det_mul_conjTranspose_eq_sum`: Cauchy–Binet.
@@ -1135,7 +1135,7 @@ theorem flagMinorProd_one (p : Nat.Partition n)
   refine Finset.prod_eq_one fun j _ => ?_
   rw [Matrix.submatrix_one _ (Fin.castLE_injective _), Matrix.det_one]
 
-/-- **The `paper/paper.tex` unitary flag integral, general form**: for every `M`,
+/-- **Unitary flag integral, general form**: for every `M`,
 `s_p(1^d) ∫ ∏_j det((U^* M U)_{[λ'_j]}) dU = Tr(p_p M^{⊗ n})`. -/
 theorem schurPoly_one_mul_integral_flagMinorProd (p : Nat.Partition n)
     (hcol : (YoungDiagram.ofPartition p).colLen 0 ≤ d) (M : Matrix (Fin d) (Fin d) ℂ) :
@@ -1224,7 +1224,7 @@ theorem conjTranspose_mul_colGramSum_mul {d : ℕ} (V : Matrix (Fin d) (Fin n) �
   rw [hy, hx]
   rfl
 
-/-- **The `paper/paper.tex` unitary flag integral**: for a Hermitian `M` with eigenvalues `α`,
+/-- **Unitary flag integral**: for a Hermitian `M` with eigenvalues `α`,
 `s_p(α) = s_p(1^d) ∫_{U(d)} ∏_j det((U^* M U)_{[λ'_j]}) dU`. -/
 theorem schurPoly_eq_unitaryHaar_flagMinorProd (p : Nat.Partition n) (d : ℕ)
     (hcol : (YoungDiagram.ofPartition p).colLen 0 ≤ d) (M : Matrix (Fin d) (Fin d) ℂ)

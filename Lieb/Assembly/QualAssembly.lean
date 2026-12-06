@@ -14,7 +14,7 @@ public import Lieb.Assembly.HeavyLightSplit
 import Mathlib.Algebra.Order.Chebyshev
 
 /-!
-# The qualitative assembly in `paper/paper.tex` (Root Q)
+# The qualitative assembly in `paper/paper.tex`
 
 This file assembles the asymptotic proof that bounded-box partitions cannot violate permanental
 dominance at large orders, and reduces the qualitative large-order theorem to
@@ -591,7 +591,7 @@ theorem gram_two (x y : ℂ) :
     norm_num
   linear_combination (x * star y) * h2
 
-/-- **Spectral band decomposition** (`paper/paper.tex`–3, with the pinching split
+/-- **Spectral band decomposition** (`paper/paper.tex`, with the pinching split
 `Q ⪯ 2 Q_HH ⊕ 2 Q_LL` in place of the `ε`-split). Six bands `(τ^{4s+4}, τ^{4s+8}]` cover the
 spectrum above `τ⁴`; the heavy parts form the low-rank spike `Qtot`, and the bulk together with the
 light parts forms `Ptot`. -/
@@ -1407,7 +1407,7 @@ open QualAssembly
 
 /-! ### Main theorems -/
 
-/-- **`paper/paper.tex`-Q`: no bounded-box dominance violation at large orders**. For
+/-- **No bounded-box dominance violation at large orders**. For
 every box constant `C_box ≥ 1` there is `n₀` such that for `n ≥ n₀`, every `n × n` PSD
 correlation matrix `A` and every bounded-box partition `p ⊢ n` (height `h` with `h² ≤ n`, all of
 the first `h` rows of length at least `h`, width at most `C_box √n`) satisfy `I_p(A) ≤ per A`. -/
@@ -1503,7 +1503,7 @@ theorem no_boundedBox_violation_eventually (C_box : ℝ) (hC : 1 ≤ C_box) :
     (fun k Q hQ W hQW hk => hsp n (by omega) p hW hcol k Q hQ W hQW hk)
     hτdef c1 c2 c3 c4 c5 c6 c7 c8 c9 c10
 
-/-- **Root Q reduction.** If every violation of permanental dominance by a PSD correlation matrix
+/-- **Qualitative bounded-box reduction.** If every violation of permanental dominance by a PSD correlation matrix
 is witnessed by a bounded-box partition (box constant `C_box`), then for all large `n`, every
 `n × n` PSD matrix `A` and every partition `p ⊢ n` satisfy `I_p(A) ≤ per A`, both being real. -/
 theorem exists_normImmanant_le_permanent_of_boundedBox (C_box : ℝ) (hC : 1 ≤ C_box)

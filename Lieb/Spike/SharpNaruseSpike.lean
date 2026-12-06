@@ -21,8 +21,8 @@ rank-`k` spike bound `Re I_p(1 + Q) ≤ exp(4.91 tr Q)` for bounded-box `p ⊢ n
 ## Main results
 
 * `Lieb.sum_stripCoeff_eq_skewSYTCount_row`: `∑_α c^ν_{α,(r)} f^α / f^ν = f^{ν/(r)} / f^ν`.
-* `Lieb.skewSYTCount_row_div_le_`paper/paper.tex`: the single-row bound `f^{ν/(r)} / f^ν ≤ 4.91^r / r!`.
-* `Lieb.normImmanant_one_add_spike_le_`paper/paper.tex`: `Re I_p(1 + Q) ≤ exp(4.91 tr Q)`.
+* `Lieb.skewSYTCount_row_div_le_0423`: the single-row bound `f^{ν/(r)} / f^ν ≤ 4.91^r / r!`.
+* `Lieb.normImmanant_one_add_spike_le_0423`: `Re I_p(1 + Q) ≤ exp(4.91 tr Q)`.
 
 ## Method
 
@@ -42,7 +42,8 @@ rank-`k` spike bound `Re I_p(1 + Q) ≤ exp(4.91 tr Q)` for bounded-box `p ⊢ n
    Riemann-type sum plus an `O(1)` error (`Lieb.sum_cells_le`, with an Abel summation for the
    floor effects). Five rational certificates `Lieb.cert_1`–`Lieb.cert_5`, one per range of
    `r / √n` and checked by the kernel, close the bound (`Lieb.regime2_of_cert`).
-5. *Spike bound*: the backward induction of `Lieb.spikeSum_re_le` with the new one-step bound.
+5. *Spike bound*: the backward induction of `Lieb.spikeSum_re_le` with the new one-step bound
+   (`Lieb.spikeSum_re_le_0423`).
 -/
 
 public section
@@ -67,7 +68,7 @@ theorem sum_stripCoeff_eq_skewSYTCount {N m : ℕ} (hm : m ≤ N) (ν : Nat.Part
   simp_rw [spechtChar_indiscrete, mul_one, spechtChar_one_eq_sytCount]
   rw [← Finset.sum_div, mul_div_assoc]
 
-/-- **`paper/paper.tex`**: for `r ≤ N`, the total strip coefficient for strips of length
+/-- **Single-row strip-coefficient sum**: for `r ≤ N`, the total strip coefficient for strips of length
 `r` is `f^{ν/(r)} / f^ν`. -/
 theorem sum_stripCoeff_eq_skewSYTCount_row {N r : ℕ} (hr : r ≤ N) (ν : Nat.Partition N) :
     ∑ α : Nat.Partition (N - r), stripCoeff ν α =
@@ -1907,7 +1908,7 @@ theorem succ_mul_gSep {n : ℕ} {s : ℝ} (hs : 0 < s) (hn : (n : ℝ) = s ^ 2) 
     field_simp
   rw [e2, h2]
 
-/-- **`paper/paper.tex` (sharp single-row Naruse bound, `C_spike = 4.91`)**: for `n ≥ 10^10`, every
+/-- **Sharp single-row Naruse bound (`C_spike = 4.91`)**: for `n ≥ 10^10`, every
 diagram `ν` with `0.999 n ≤ |ν| = N ≤ n`, `ν₁ ≤ C_* √n` (`C_* = 4.076`) and `ν'₁ ≤ √n`, and every
 `1 ≤ r ≤ ν₁`, `f^{ν/(r)} / f^ν ≤ 4.91^r / r!`. -/
 theorem skewSYTCount_row_div_le_0423 {n N : ℕ} (hn : 10 ^ 10 ≤ n)
@@ -2201,7 +2202,7 @@ theorem spikeSum_re_le_0423 {n R : ℕ} (hn : 10 ^ 10 ≤ n)
           ring
 
 open scoped ComplexOrder Matrix in
-/-- **`paper/paper.tex` (`C_spike = 4.91`)**: for `n ≥ 10^10`, every `p ⊢ n` with
+/-- **Sharp rank-`k` spike bound (`C_spike = 4.91`)**: for `n ≥ 10^10`, every `p ⊢ n` with
 `p₁ ≤ C_* √n` (`C_* = 4.076`) and `p'₁ ≤ √n`, and every PSD `Q` with `rank(Q) p₁ ≤ n / 1000`,
 `Re I_p(1 + Q) ≤ exp(4.91 tr Q)`. -/
 theorem normImmanant_one_add_spike_le_0423 {n : ℕ} (hn : 10 ^ 10 ≤ n) (p : Nat.Partition n)

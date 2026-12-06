@@ -13,7 +13,7 @@ public import Lieb.Permanent.BlockPermanent
 # Schur–Weyl projectors on tensor space, Loewner monotonicity, and weighted Gram decoupling
 
 This file develops the `S_n`-action on `(ℂ^d)^{⊗ n}` (basis `Fin n → Fin d`) and the central Young
-projectors `Z_p`, and uses them to prove Loewner monotonicity of normalized immanants and the weighted Gram decoupling inequality `paper/paper.tex`.
+projectors `Z_p`, and uses them to prove Loewner monotonicity of normalized immanants and the weighted Gram decoupling inequality.
 
 ## Main definitions
 
@@ -25,7 +25,7 @@ projectors `Z_p`, and uses them to prove Loewner monotonicity of normalized imma
 * `Lieb.blockPerm`, `Lieb.lrCoeff`, `Lieb.lrCoeffNat`: the embedding `S_m × S_{n-m} → S_n` and the
   Littlewood–Richardson coefficients as a character inner product and as a dimension.
 * `Lieb.blockDiag`, `Lieb.setEmb`, `Lieb.complEmb`: block compressions and principal submatrices.
-* `Lieb.decoupleQ`, `Lieb.decoupleY`: the rescaled matrices `Q̃` and `Ỹ` in `paper/paper.tex` (2).
+* `Lieb.decoupleQ`, `Lieb.decoupleY`: the rescaled matrices `Q̃` and `Ỹ` in `paper/paper.tex`.
 
 ## Main results
 
@@ -37,13 +37,13 @@ projectors `Z_p`, and uses them to prove Loewner monotonicity of normalized imma
   projector-trace identity `Tr(Z_p ⨂ v_i v_i^*) = ((f^p)^2 / n!) I_p(A)`.
 * `Lieb.normImmanant_eq_zero_of_rank_lt_colLen`: `I_p(A) = 0` for a Gram matrix of rank `< ℓ(p)`.
 * `Lieb.normImmanant_im_eq_zero_of_posSemidef`, `Lieb.normImmanant_nonneg_of_posSemidef`,
-  `Lieb.normImmanant_mono_of_le`: `paper/paper.tex`.
+  `Lieb.normImmanant_mono_of_le`: reality, nonnegativity, and Loewner monotonicity of `I_p(A)`.
 * `Lieb.lrCoeff_eq_lrCoeffNat`, `Lieb.spechtChar_blockPerm_eq_sum`, `Lieb.normImmanant_blockDiag`:
   branching to `S_m × S_{n-m}` and the block decomposition of `I_p`.
 * `Lieb.rowLen_le_of_lrCoeff_ne_zero`, `Lieb.colLen_le_of_lrCoeff_ne_zero` (and primed versions
   for `β`): `c^p_{αβ} ≠ 0` forces `α₁, β₁ ≤ p₁` and `ℓ(α), ℓ(β) ≤ ℓ(p)`.
 * `Lieb.trace_centralProj_tensorMat_add_rankOne`: the exact block-sum identity.
-* `Lieb.normImmanant_add_le_decouple`, `Lieb.normImmanant_add_le_decouple_of_shape`: `paper/paper.tex`.
+* `Lieb.normImmanant_add_le_decouple`, `Lieb.normImmanant_add_le_decouple_of_shape`: the weighted Gram decoupling inequality.
 -/
 
 public section

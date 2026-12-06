@@ -20,8 +20,8 @@ import Lieb.Spike.SharpNaruseSpike0431
 # Provider for `Lieb.normImmanant_le_permanent_of_ge_10_132`
 
 Assembles the sharp bounded-box reduction (`ExplicitDominance.exists_sharpBoundedBox_violation`),
-the 21-band certified explicit-order engine,
-and the height-parametrized Naruse spike bound to prove
+the 21-band certified explicit-order engine (`CertifiedEngine0431.no_boundedBox_violation_10_132`),
+and the height-parametrized Naruse spike bound (`SharpNaruseSpike0431`) to prove
 `Lieb.Provider.normImmanant_le_permanent_of_ge_10_132`, proving
 `Lieb/Frozen/DominanceLargeOrder.lean`.
 -/
