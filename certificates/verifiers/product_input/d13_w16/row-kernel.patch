@@ -1,0 +1,37 @@
+--- local.cpp
++++ quicklocal.cpp
+@@ -52,15 +52,25 @@
+     }
+     Row compute(const Seq &s) const {
+         const int n=s.size();
+-        Z top=1,bottom=1,highden=1,lowden=1;
+-        Poly a(n+1);a[0]=1;
+-        for(int j=0;j<n;j++) {
+-            const int c=s[j];
+-            top*=r+2*q-1+c;bottom*=q-1+c;
+-            highden*=r+j;lowden*=q-j;
+-            for(int k=j+1;k>=1;k--)a[k]+=(2*q-n+c+j+1-k)*a[k-1];
+-        }
+-        Q h(top*lowden-(n%2?-1:1)*bottom*highden,highden*lowden);h.canonicalize();
++        // Each of the four products fits in 128 bits at width 16.
++        using Wide=unsigned __int128;
++        auto integer=[](Wide x){
++            unsigned long v[2]={static_cast<unsigned long>(x),static_cast<unsigned long>(x>>64)};
++            Z result;mpz_import(result.get_mpz_t(),v[1]?2:1,-1,sizeof(v[0]),0,0,v);
++            return result;
++        };
++        Wide top=1,bottom=1,hi=1,lo=1,coeff[17]={1};
++        if(q!=16)throw std::runtime_error("this row evaluator requires width 16");
++        for(int j=0;j<n;j++){
++            int c=s[j];
++            top*=r+2*q-1+c;bottom*=q-1+c;hi*=r+j;lo*=q-j;
++            for(int k=j+1;k>=1;k--)coeff[k]+=(2*q-n+c+j+1-k)*coeff[k-1];
++        }
++        Poly a;
++        for(int j=0;j<=n;j++)a.push_back(integer(coeff[j]));
++        Z highden=integer(hi),lowden=integer(lo);
++        Q h(integer(top)*lowden-(n%2?-1:1)*integer(bottom)*highden,highden*lowden);
++        h.canonicalize();
+         std::vector<double> ratio(n+1);
+         for(int k=1;k<=n;k++)ratio[k]=a[k].get_d()/h.get_d();
+         return {h,a,ratio};

@@ -1,0 +1,16 @@
+{
+  "challenge_module": "LiebChallenges.Challenge",
+  "solution_module": "LiebChallenges.Solution",
+  "theorem_names": [
+    "Lieb.Challenge.normImmanant_le_permanent_of_ge_10_132",
+    "Lieb.Challenge.exists_normImmanant_le_permanent",
+    "Lieb.Challenge.normImmanant_le_permanent_of_durfeeRank_le_seven",
+    "Lieb.Challenge.normImmanant_le_permanent_of_le_63"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

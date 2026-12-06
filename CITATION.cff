@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this formalization or certificate archive, please cite it as below."
+title: "Lieb's permanental dominance conjecture for immanants of all sufficiently large orders: Lean 4 formalization and certificate archive"
+type: software
+abstract: >-
+  A Lean 4 and Mathlib formalization of Lieb's permanental dominance conjecture
+  for immanants (H = S_n) of all orders n >= 10^132, all partitions of Durfee
+  rank <= 7, and all orders n <= 63, together with Lean 4 soundness proofs and
+  independently verified exact rational certificates establishing Durfee rank
+  <= 13 (all orders) and all orders n <= 211.
+authors:
+  - family-names: Kunisky
+    given-names: Dmitriy
+keywords:
+  - Lean
+  - mathlib
+  - formal verification
+  - Lieb's conjecture
+  - permanental dominance
+  - immanants
+  - permanent
+  - symmetric group
+license: Apache-2.0
+repository-code: "https://github.com/tkunisky/lean-lieb"

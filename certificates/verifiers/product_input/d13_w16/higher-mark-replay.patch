@@ -1,0 +1,37 @@
+--- fastverify.cpp
++++ higherverify.cpp
+@@ -1,6 +1,6 @@
+ // Replay raw rational multipliers. No optimization, selection of prices or LP solver.
+ #define CORNER_LIBRARY
+-#include "lazycorner.cpp"
++#include "multicorner.cpp"
+ #include <ctime>
+ #include <set>
+ 
+@@ -66,10 +66,9 @@
+             if(t.family=='r') {
+                 if(!t.key || size(t.key)>4 || std::find(labels.begin(),labels.end(),t.key)==labels.end())
+                     throw std::runtime_error("illegal signed mark");
+-                auto col=size(t.key)==1 ? signs[0].bounded_column(z,node(t.key),labels,1)
+-                                        : signs[size(t.key)-1].marked_column(z,t.key,labels);
++                auto col=signs[size(t.key)-1].bounded_mark(z,t.key,labels);
+                 for(size_t i=0;i<labels.size();++i) if(col[i]!=0)slack[i]-=coeff*col[i];
+-                if(size(t.key)==1)bounded.push_back({Term{t.family,t.key,Q(coeff)},std::move(col)});
++                bounded.push_back({Term{t.family,t.key,Q(coeff)},std::move(col)});
+                 continue;
+             }
+             if(t.key<1 || t.key>=unsigned(q)) throw std::runtime_error("bad matching degree");
+@@ -90,11 +89,11 @@
+         for(size_t i=0;i<labels.size();i++)slack[i]-=shared[i];
+         for(const auto& b:bounded){
+             std::vector<size_t> idx;std::vector<Mask> bad;
+-            for(size_t i=0;i<labels.size();i++)if(slack[i]<0 && (labels[i]&b.term.key)){
++            for(size_t i=0;i<labels.size();i++)if(slack[i]<0 && ((labels[i]&b.term.key)==b.term.key)){
+                 idx.push_back(i);bad.push_back(labels[i]);
+             }
+             if(bad.empty())continue;
+-            auto col=signs[0].marked_column(z,b.term.key,bad);
++            auto col=signs[size(b.term.key)-1].marked_column(z,b.term.key,bad);
+             for(size_t j=0;j<bad.size();j++)slack[idx[j]]+=b.term.weight*(b.cost[idx[j]]-col[j]);
+         }
+         if(*std::min_element(slack.begin(),slack.end())<0) throw std::runtime_error("negative sector slack");

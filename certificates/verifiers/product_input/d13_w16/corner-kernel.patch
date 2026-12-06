@@ -1,0 +1,171 @@
+--- corners.cpp
++++ lazycorner.cpp
+@@ -1,6 +1,6 @@
+ // The canonical one-corner signs of 0220 from the one-hole formula of 0325.
+ #define main local_price_main
+-#include "local.cpp"
++#include "quicklocal.cpp"
+ #undef main
+ #include <cstdlib>
+ #include <utility>
+@@ -35,23 +35,34 @@
+     SignedKernel(int q,int k=1):q(q),p(q-k),fact(400) {
+         fact[0]=1;for(int i=1;i<int(fact.size());i++)fact[i]=fact[i-1]*i;
+     }
++    using I128=__int128;
++    static Z integer(I128 x) {
++        bool negative=x<0;
++        unsigned __int128 t=negative ? -x : x;
++        unsigned long limbs[2]={static_cast<unsigned long>(t),static_cast<unsigned long>(t>>64)};
++        Z v;mpz_import(v.get_mpz_t(),limbs[1] ? 2 : 1,-1,sizeof(limbs[0]),0,0,limbs);
++        return negative ? -v : v;
++    }
+     Z vand(Mask s) {
+-        auto it=vand_cache.find(s);
+-        if(it!=vand_cache.end())return it->second;
+-        Z val=1;
+-        for(Mask a=s;a;a&=a-1)for(Mask b=a&(a-1);b;b&=b-1)val*=node(b)-node(a);
+-        if(vand_cache.size()>70000)vand_cache.clear();
+-        vand_cache.emplace(s,val);return val;
++        if(!s)return 1;
++        if(auto it=vand_cache.find(s);it!=vand_cache.end())return it->second;
++        const int c=node(s);Mask rest=s&(s-1);
++        I128 multiplier=1;
++        for(Mask m=rest;m;m&=m-1)multiplier*=node(m)-c;
++        Z value=vand(rest)*integer(multiplier);
++        if(vand_cache.size()>480000)vand_cache.clear();
++        vand_cache.emplace(s,value);return value;
+     }
+     const Expansion& expansion(Mask s) {
+         auto it=exp_cache.find(s);if(it!=exp_cache.end())return it->second;
+-        if(exp_cache.size()>6000)exp_cache.clear();
++        if(exp_cache.size()>36000)exp_cache.clear();
+         int i=size(s);
+         Expansion e{vand(s)*(fact[p]/fact[p-i]),{}};
+         for(Mask k:strips(s)){
+-            Z v=vand((s^k)|(k<<1));
+-            for(Mask a=k;a;a&=a-1)v*=q+p-i+node(a);
+-            for(Mask a=s^k;a;a&=a-1)v*=1-q-node(a);
++            I128 mult=1;
++            for(Mask a=k;a;a&=a-1)mult*=q+p-i+node(a);
++            for(Mask a=s^k;a;a&=a-1)mult*=1-q-node(a);
++            Z v=vand((s^k)|(k<<1))*integer(mult);
+             e.terms.push_back({k,std::move(v)});
+         }
+         return exp_cache.emplace(s,std::move(e)).first->second;
+@@ -96,7 +107,7 @@
+         if(!sign)throw std::runtime_error("uncancelled run pole");
+         return sign<0;
+     }
+-    std::vector<Output> outputs(const Seq& z,Mask mark,bool all) {
++    std::vector<Output> outputs(const Seq& z,Mask mark,bool all,Q* negativeMass=nullptr,Q* negativeRank=nullptr) {
+         Seq h;
+         for(int l=0;l<q;l++)h.push_back(l+1-z[l]-bool(mark&bit(z[l])));
+         while(!h.empty() && !h.back())h.pop_back();
+@@ -135,12 +146,36 @@
+             int extra=p-size(K);nu[0]+=extra;
+             for(int j=0;j<extra;j++)newcells.push_back(b+j);
+             Output o{frac(degree(nu),induced),{},negative,nu};
++            if(negativeMass) {
++                Seq y;int overlap=0,u=0;bool hole=false;
++                for(int j=0;j<q;j++){
++                    if(mark&bit(z[j])){if(K&(1U<<j)){hole=true;u=j-h[j];}}
++                    else if(K&(1U<<j))++overlap;
++                    else y.push_back(z[j]);
++                }
++                Z den=1,content_prod=1;
++                for(int t:y)den*=b-t;
++                for(int t:newcells)content_prod*=q+t;
++                int m=y.size();
++                Q a=frac(fact[m],den);
++                if(hole){
++                    I128 rn=1,rd=1;
++                    for(int t:y){rn*=u+1-t;rd*=u-t;}
++                    a=frac(fact[m-1],den)*((b-u+m-1)*frac(integer(rn),integer(rd))-(b-u-1));
++                }
++                if(overlap%2)a=-a;
++                if(a>=0)throw std::runtime_error("full mass sign");
++                Q dimension_ratio=o.pi*frac(content_prod,fact[p]);
++                *negativeMass+=a*dimension_ratio;
++                if(negativeRank)*negativeRank+=dimension_ratio;
++            }
++            if(negativeMass){out.push_back(std::move(o));continue;}
+             for(int j=0;j<q;j++)if(!(mark&bit(z[j]))) {
+                 if(K&(1U<<j)){o.factors.emplace_back(0);continue;}
+-                Z num=1,den=1;
++                I128 num=1,den=1;
+                 for(int x:newcells){num*=x-z[j]+1;den*=x-z[j];}
+                 if(!den)throw std::runtime_error("unshared pole");
+-                o.factors.push_back(frac(num,den));
++                o.factors.push_back(frac(integer(num),integer(den)));
+             }
+             out.push_back(std::move(o));
+         }
+@@ -150,7 +185,11 @@
+                           const std::vector<double>* state=nullptr,std::vector<Seq>* selection=nullptr) {
+         const Mask old=mask(z)^mark;
+         const Seq zz=values(old);
+-        auto ks=strips(old);
++        std::unordered_map<Mask,bool> needed;
++        needed[0]=true;
++        for(Mask s:labels)if((s&mark)==mark)for(Mask k:strips(s^mark))needed.emplace(k,true);
++        std::vector<Mask> ks;ks.reserve(needed.size());
++        for(auto kv:needed)ks.push_back(kv.first);
+         std::sort(ks.begin(),ks.end());
+         std::unordered_map<Mask,int> ids;
+         for(size_t i=0;i<ks.size();i++)ids[ks[i]]=i;
+@@ -226,6 +265,54 @@
+         }
+         return col;
+     }
++    Z dimension_numerator(const Seq& shape) {
++        Z value=1;
++        for(int i=0;i<q;i++){
++            I128 a=1;
++            for(int j=i+1;j<q;j++)a*=shape[i]-shape[j]+j-i;
++            value*=integer(a);
++        }
++        return value;
++    }
++    std::vector<Q> bounded_column(const Seq& z,int c,const std::vector<Mask>& labels,int limit) {
++        const Mask corner=bit(c),top=mask(z);Seq alpha(q);int row=0;
++        for(int j=0;j<q;j++){
++            int h=j+1-z[j];for(int i=0;i<h;i++)alpha[i]++;
++            if(z[j]==c)row=h-1;
++        }
++        Seq delta=alpha;delta[row]--;
++        Z dim=dimension_numerator(delta)*fact[2*q-2]/(fact[q-1]*fact[q-1]);
++        Q neg=0,negPi=0,t=0;for(const auto &o:outputs(z,corner,false,&neg,&t))negPi+=o.pi;
++        t*=frac(fact[p]*fact[q-1],fact[q-1+p]);
++        if(t<0 || t>1)throw std::runtime_error("negative-space fraction");
++        Q v=4*65536*t*(1-t),mean=512*t;
++        Z variance=(v.get_num()+v.get_den()-1)/v.get_den();
++        Z intercept=(mean.get_num()+mean.get_den()-1)/mean.get_den();
++        std::vector<Mask> chosen;
++        for(Mask m:labels)if((m&corner) && size(m)<=limit)chosen.push_back(m);
++        std::vector<Q> exact;
++        if(limit>1 && !chosen.empty())exact=marked_column(z,corner,chosen);
++        std::vector<Q> result;size_t index=0;
++        for(Mask m:labels){
++            int i=size(m);
++            if(!(m&corner)){result.emplace_back(0);continue;}
++            if(i==1 && limit<=1){result.push_back(frac(2*q-1+c,q+c)*(q-1+2*negPi));continue;}
++            if(i<=limit){result.push_back(exact[index++]);continue;}
++            I128 n=2*q-i+c,d=q+c;
++            for(Mask t=m^corner;t;t&=t-1){n*=c+1-node(t);d*=c-node(t);}
++            Q g=frac(integer(n),integer(d));
++            if(m==top){result.push_back(g*(q-1+2*neg));continue;}
++            Seq eta=alpha;
++            for(int j=0;j<q;j++)if(m&bit(z[j]))eta[j-z[j]]--;
++            eta.back()=i-q;
++            Z ds=dimension_numerator(eta);
++            Z ratio=variance*(dim-ds)/ds,root;
++            if(ratio<0)throw std::runtime_error("sector dimension");
++            mpz_sqrt(root.get_mpz_t(),ratio.get_mpz_t());
++            result.push_back(g*(q-1+frac(intercept+root+1,256)));
++        }
++        return result;
++    }
+     std::vector<Q> column(const Seq& z,int c,const std::vector<Mask>& labels,const std::vector<double>* state=nullptr){
+         return marked_column(z,bit(c),labels,state);
+     }

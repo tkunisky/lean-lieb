@@ -1,0 +1,16 @@
+/.lake
+__pycache__/
+*.pyc
+*.so
+paper/auto/
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/.#*
+axioms-audit.log
+library-build.log

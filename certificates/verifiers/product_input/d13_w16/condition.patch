@@ -1,0 +1,35 @@
+--- multicorner.cpp
++++ trialcorner.cpp
+@@ -282,9 +282,20 @@
+         Q neg=0,negPi=0,t=0;for(const auto &o:outputs(z,corner,false,&neg,&t))negPi+=o.pi;
+         t*=frac(fact[p]*fact[q-1],fact[q-1+p]);
+         if(t<0 || t>1)throw std::runtime_error("negative-space fraction");
+-        Q v=4*65536*t*(1-t),mean=512*t;
+-        Z variance=(v.get_num()+v.get_den()-1)/v.get_den();
+-        Z intercept=(mean.get_num()+mean.get_den()-1)/mean.get_den();
++        Seq emptyShape=delta,fullShape=alpha;
++        emptyShape.back()=-p;
++        for(int j=0;j<q;j++)fullShape[j-z[j]]--;
++        Z d0=dimension_numerator(emptyShape),d1=dimension_numerator(fullShape);
++        Z rest=dim-d0-d1;
++        if(rest<=0)throw std::runtime_error("empty conditional space");
++        Q mu=(t*dim-d0*negPi-d1*neg)/rest;
++        Q var=(t*dim-d0*negPi*negPi-d1*neg*neg)/rest-mu*mu;
++        if(var<0)throw std::runtime_error("negative conditional variance");
++        if(std::getenv("UNCONDITION")){rest=dim;mu=t;var=t*(1-t);}
++        Q v=4*65536*var,mean=512*mu;
++        Z variance,intercept;
++        mpz_cdiv_q(variance.get_mpz_t(),v.get_num_mpz_t(),v.get_den_mpz_t());
++        mpz_cdiv_q(intercept.get_mpz_t(),mean.get_num_mpz_t(),mean.get_den_mpz_t());
+         std::vector<Q> result;
+         for(Mask m:labels){
+             int i=size(m);
+@@ -301,7 +312,7 @@
+             for(int j=0;j<q;j++)if(m&bit(z[j]))eta[j-z[j]]--;
+             eta.back()=i-q;
+             Z ds=dimension_numerator(eta);
+-            Z ratio=variance*(dim-ds)/ds,root;
++            Z ratio=variance*(rest-ds)/ds,root;
+             if(ratio<0)throw std::runtime_error("sector dimension");
+             mpz_sqrt(root.get_mpz_t(),ratio.get_mpz_t());
+             result.push_back(g*(rank-1+frac(intercept+root+1,256)));

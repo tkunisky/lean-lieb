@@ -1,0 +1,77 @@
+--- verify.cpp
++++ fastverify.cpp
+@@ -1,6 +1,6 @@
+ // Replay raw rational multipliers. No optimization, selection of prices or LP solver.
+ #define CORNER_LIBRARY
+-#include "../d13_packed/corners.cpp"
++#include "lazycorner.cpp"
+ #include <ctime>
+ #include <set>
+ 
+@@ -49,19 +49,27 @@
+         if(marked_cache.size()>20000) marked_cache.clear();
+         const Seq z=values(top);
+         const auto labels=strips(top);
++        Z denominator=1;
++        for(const auto& term:terms)mpz_lcm(denominator.get_mpz_t(),denominator.get_mpz_t(),term.weight.get_den_mpz_t());
++        std::vector<Z> shared(labels.size());
+         std::vector<Q> slack;
+-        for(Mask s:labels) slack.push_back(tables.row(s).gap);
++        for(Mask s:labels) slack.push_back(tables.row(s).gap*denominator);
+         const auto full=tables.row(top);
+         if(full.gap>=0 && !terms.empty()) throw std::runtime_error("unexpected positive type");
+         std::vector<Q> gains;
+         if(full.gap<0) gains=tables.benefits(z,full);
++        struct Bound { Term term;std::vector<Q> cost; };
++        std::vector<Bound> bounded;
+         for(const auto& t:terms) {
+             if(t.weight<=0) throw std::runtime_error("nonpositive multiplier");
++            Z coeff=(denominator/t.weight.get_den())*t.weight.get_num();
+             if(t.family=='r') {
+                 if(!t.key || size(t.key)>4 || std::find(labels.begin(),labels.end(),t.key)==labels.end())
+                     throw std::runtime_error("illegal signed mark");
+-                const auto col=signs[size(t.key)-1].marked_column(z,t.key,labels);
+-                for(size_t i=0;i<labels.size();++i) slack[i]-=t.weight*col[i];
++                auto col=size(t.key)==1 ? signs[0].bounded_column(z,node(t.key),labels,1)
++                                        : signs[size(t.key)-1].marked_column(z,t.key,labels);
++                for(size_t i=0;i<labels.size();++i) if(col[i]!=0)slack[i]-=coeff*col[i];
++                if(size(t.key)==1)bounded.push_back({Term{t.family,t.key,Q(coeff)},std::move(col)});
+                 continue;
+             }
+             if(t.key<1 || t.key>=unsigned(q)) throw std::runtime_error("bad matching degree");
+@@ -70,13 +78,24 @@
+                 Q entry;
+                 if(t.family=='s') {
+                     if(s==top) entry=full.gap*gains.at(t.key);
+-                    else if(size(s)>=int(t.key)) entry=tables.row(s).coeff.at(t.key);
++                    else if(size(s)>=int(t.key))mpz_addmul(shared[i].get_mpz_t(),coeff.get_mpz_t(),tables.row(s).coeff.at(t.key).get_mpz_t());
+                 } else if(t.family=='m') {
++                    if(size(s)<int(t.key))continue;
+                     const auto& v=marked(s);
+                     entry=tables.bin[t.key]*v[t.key]-v[q];
+                 } else throw std::runtime_error("unknown column family");
+-                slack[i]-=t.weight*entry;
++                if(entry!=0)slack[i]-=coeff*entry;
+             }
++        }
++        for(size_t i=0;i<labels.size();i++)slack[i]-=shared[i];
++        for(const auto& b:bounded){
++            std::vector<size_t> idx;std::vector<Mask> bad;
++            for(size_t i=0;i<labels.size();i++)if(slack[i]<0 && (labels[i]&b.term.key)){
++                idx.push_back(i);bad.push_back(labels[i]);
++            }
++            if(bad.empty())continue;
++            auto col=signs[0].marked_column(z,b.term.key,bad);
++            for(size_t j=0;j<bad.size();j++)slack[idx[j]]+=b.term.weight*(b.cost[idx[j]]-col[j]);
+         }
+         if(*std::min_element(slack.begin(),slack.end())<0) throw std::runtime_error("negative sector slack");
+     }
+@@ -85,7 +104,7 @@
+ int main(int argc,char** argv) {
+     if((argc!=2 && argc!=3) || std::getenv("LIEB_NUMERIC_SIGN_SELECTION")) return 2;
+     int q=std::stoi(argv[1]);
+-    if(q<3 || q>20) return 2;
++    if(q!=16) return 2;
+     std::ofstream timings;
+     if(argc==3) { timings.open(argv[2]); if(!timings) return 2; }
+     Checker check(q);

@@ -1,0 +1,99 @@
+--- signed_prices.cpp
++++ capture.cpp
+@@ -3,6 +3,10 @@
+ #include "corners.cpp"
+ struct Problem {
+     int q;
++    struct Tag { char kind; unsigned key; Q scale; };
++    std::vector<Tag> tags;
++    std::vector<std::pair<int,int>> witness;
++    long denominator=0;
+     Test local;
+     SignedKernel sk;
+     std::vector<SignedKernel> further;
+@@ -27,7 +31,7 @@
+         return v;
+     }
+     // Every column is a unit repair at the full strip. Find nonnegative shares.
+-    bool certify(const std::vector<std::vector<Q>>& cols,const Seq& rewards,std::vector<double>* dual=nullptr) const {
++    bool certify(const std::vector<std::vector<Q>>& cols,const Seq& rewards,std::vector<double>* dual=nullptr) {
+         if(cols.empty())return false;
+         int n=cols.size(),m=cols[0].size()+1;
+         std::vector<std::vector<double>> tab(m+1,std::vector<double>(n+1));
+@@ -74,7 +78,7 @@
+             Q v=0;for(auto& kv:w)v+=kv.second*cols[kv.first][i];
+             if(v>den)return false;
+         }
+-        return true;
++        witness=w;denominator=den;return true;
+     }
+     std::unordered_map<Mask,std::vector<Q>> moments_cache;
+     const std::vector<Q>& moments(Mask s,const Row& row){
+@@ -85,6 +89,7 @@
+     int run(const Seq& z,int orders,bool adapt){
+         if(local.cache.size()>60000)local.cache.clear();
+         if(moments_cache.size()>20000)moments_cache.clear();
++        tags.clear();witness.clear();denominator=0;
+         Mask top=mask(z);
+         auto ss=strips(top);
+         ss.erase(std::remove(ss.begin(),ss.end(),0),ss.end());
+@@ -99,11 +104,13 @@
+         auto vtop=moments(top,full);
+         for(int k=1;k<q;k++){
+             if(gain[k]>0){
++                tags.push_back({'s',unsigned(k),1/gain[k]});
+                 auto& v=cols.emplace_back();
+                 for(auto r:rows)v.push_back(k<int(r->coeff.size()) ? r->coeff[k]/(gain[k]*r->gap):Q(0));
+             }
+             Q mk=(vtop[q]-local.bin[k]*vtop[k])/B;
+             if(mk>0){
++                tags.push_back({'m',unsigned(k),1/mk});
+                 auto& v=cols.emplace_back();
+                 for(size_t i=0;i<ss.size();i++)v.push_back(local.bin[k]*moments(ss[i],*rows[i])[k]/(mk*rows[i]->gap));
+             }
+@@ -116,6 +123,7 @@
+             auto col=sk.column(z,c,ss);
+             if(col.back()>=0)continue;
+             Q scale=-B/col.back();
++            tags.push_back({'r',bit(c),scale});
+             col.pop_back();
+             for(size_t i=0;i<col.size();i++)col[i]*=scale/rows[i]->gap;
+             cols.push_back(std::move(col));
+@@ -126,7 +134,7 @@
+             for(Mask j:ss)if(size(j)==k){
+                 auto col=further[k-2].marked_column(z,j,ss);
+                 if(col.back()>=0)continue;
+-                Q scale=-B/col.back();col.pop_back();
++                Q scale=-B/col.back();tags.push_back({'r',j,scale});col.pop_back();
+                 for(size_t i=0;i<col.size();i++)col[i]*=scale/rows[i]->gap;
+                 cols.push_back(std::move(col));rewards.push_back(1);
+                 if(certify(cols,rewards))return 2;
+@@ -159,6 +167,7 @@
+ };
+ int main(int argc,char** argv) {
+     if(argc<4 || argc>6)return 2;
++    if(argc!=5 || std::getenv("LIEB_NUMERIC_SIGN_SELECTION"))return 2;
+     int orders=argc>=5?std::stoi(argv[4]):1;
+     if(orders<1 || orders>4)return 2;
+     int q=std::stoi(argv[1]);if(q<3 || q>20)return 2;
+@@ -169,9 +178,18 @@
+         Seq z(q);std::istringstream is(line);
+         for(auto& x:z)if(!(is>>x))return 2;
+         int result=test.run(z,orders,argc==6);
++        if(result>=0) {
++            std::cout<<mask(z);
++            for(auto [i,v]:test.witness){
++                const auto& t=test.tags.at(i);
++                Q weight=t.scale*v/test.denominator;
++                std::cout<<' '<<t.kind<<' '<<t.key<<' '<<weight;
++            }
++            std::cout<<'\n';
++        }
+         if(result<0){++open;out<<line<<'\n';}
+         if(result==1)++marked;
+-        if(++count%250==0)std::cout<<"tested "<<count<<" marked "<<marked<<" remaining "<<open<<std::endl;
++        if(++count%250==0)std::cerr<<"tested "<<count<<" marked "<<marked<<" remaining "<<open<<std::endl;
+     }
+-    std::cout<<"width "<<q<<" tested "<<count<<" marked "<<marked<<" remaining "<<open<<std::endl;
++    std::cerr<<"width "<<q<<" tested "<<count<<" marked "<<marked<<" remaining "<<open<<std::endl;
+ }

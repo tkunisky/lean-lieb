@@ -1,0 +1,76 @@
+--- multi.cpp
++++ allexact.cpp
+@@ -137,14 +137,14 @@
+                 for(size_t i=0;i<rows.size();i++)v.push_back(k<=size(ss[i]) ? g*moments(ss[i],*rows[i])[k].get_d()/dh[i] : 0.);
+             }
+         };
+-        bool marked=false;std::vector<Mask> labels=ss;labels.push_back(top);
++        if(prove())return 1;add_marked();if(prove())return 1;bool marked=true;std::vector<Mask> labels=ss;labels.push_back(top);
+         std::vector<Mask> candidates;
+         for(int k=1;k<=orders;k++){
+-            for(auto it=labels.rbegin();it!=labels.rend();++it)if(size(*it)==k)candidates.push_back(*it);
++            for(auto m:labels)if(size(m)==k)candidates.push_back(m);
+         }
+         for(Mask mark:candidates){
+             SignedKernel& kernel=size(mark)==1 ? sk : further[size(mark)-2];
+-            auto col=kernel.bounded_mark(z,mark,labels);
++            auto col=kernel.marked_column(z,mark,labels);
+             if(col.back()>=0)continue;
+             Q scale=-B/col.back();col.pop_back();
+             tags.push_back({'r',mark,scale});
+@@ -153,55 +153,6 @@
+             residual.emplace(mark,std::move(col));
+             if(prove())return 2;
+             if(!marked){add_marked();marked=true;if(prove())return 2;}
+-        }
+-        // Fit prices against the singleton-size cost first; their validity is
+-        // checked against the true or conservatively bounded cost at every row.
+-        for(size_t j=0;j<tags.size();j++)if(tags[j].kind=='r'){
+-            const auto& tag=tags[j];int k=size(tag.key);
+-            for(size_t i=0;i<ss.size();i++){
+-                Mask m=ss[i];
+-                if((m&tag.key)!=tag.key || m==tag.key)continue;
+-                double g=1;
+-                for(Mask a=tag.key;a;a&=a-1){
+-                    int c=node(a);g*=double(2*q-size(m)+c)/(q+c);
+-                    for(Mask t=m^tag.key;t;t&=t-1)g*=double(c+1-node(t))/(c-node(t));
+-                }
+-                cols[j][i]=std::min(cols[j][i],g*(local.bin[k].get_d()+1)*tag.scale.get_d()/dh[i]);
+-            }
+-        }
+-        std::unordered_map<Mask,std::unordered_map<size_t,bool>> already;
+-        for(int iter=0;iter<10;iter++){
+-            if(prove())return 2;
+-            Seq rewards(cols.size(),1);if(!certify(cols,rewards))break;
+-            std::vector<size_t> bad;
+-            for(size_t i=0;i<ss.size();i++){
+-                double cost=0;
+-                for(auto kv:witness){
+-                    const auto& tag=tags[kv.first];
+-                    double v= tag.kind=='r' ? residual.at(tag.key)[i].get_d()*tag.scale.get_d()/dh[i] : cols[kv.first][i];
+-                    cost+=v*kv.second/denominator;
+-                }
+-                if(cost>1-1e-10)bad.push_back(i);
+-            }
+-            bool changed=false;
+-            for(auto kv:witness){
+-                const auto& tag=tags[kv.first];
+-                if(tag.kind!='r')continue;
+-                std::vector<Mask> lbl;
+-                std::vector<size_t> idx;
+-                for(auto i:bad)if((ss[i]&tag.key)==tag.key && !already[tag.key].count(i)){
+-                    lbl.push_back(ss[i]);idx.push_back(i);already[tag.key][i]=true;
+-                }
+-                if(lbl.empty())continue;
+-                changed=true;
+-                SignedKernel& kernel=size(tag.key)==1 ? sk : further[size(tag.key)-2];
+-                auto ex=kernel.marked_column(z,tag.key,lbl);
+-                for(size_t i=0;i<idx.size();i++){
+-                    residual.at(tag.key)[idx[i]]=ex[i];
+-                    cols[kv.first][idx[i]]=ex[i].get_d()*tag.scale.get_d()/dh[idx[i]];
+-                }
+-            }
+-            if(!changed)break;
+         }
+         return -1;
+     }

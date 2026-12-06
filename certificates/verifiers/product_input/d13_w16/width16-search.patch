@@ -1,0 +1,214 @@
+--- capture.cpp
++++ lazy.cpp
+@@ -1,6 +1,6 @@
+ // Combine exact canonical corner columns, unmarked shared gains and full-marked ranks.
+ #define CORNER_LIBRARY
+-#include "corners.cpp"
++#include "lazycorner.cpp"
+ struct Problem {
+     int q;
+     struct Tag { char kind; unsigned key; Q scale; };
+@@ -31,14 +31,14 @@
+         return v;
+     }
+     // Every column is a unit repair at the full strip. Find nonnegative shares.
+-    bool certify(const std::vector<std::vector<Q>>& cols,const Seq& rewards,std::vector<double>* dual=nullptr) {
++    bool certify(const std::vector<std::vector<double>>& cols,const Seq& rewards,std::vector<double>* dual=nullptr) {
+         if(cols.empty())return false;
+         int n=cols.size(),m=cols[0].size()+1;
+         std::vector<std::vector<double>> tab(m+1,std::vector<double>(n+1));
+         Seq basic(m),nonbasic(n);
+         for(int j=0;j<n;j++){
+             nonbasic[j]=j;
+-            for(int i=0;i<m-1;i++)tab[i][j]=cols[j][i].get_d();
++            for(int i=0;i<m-1;i++)tab[i][j]=cols[j][i];
+             tab[m-1][j]=rewards[j];tab[m][j]=-rewards[j];
+         }
+         for(int i=0;i<m;i++){basic[i]=n+i;tab[i][n]=1;}
+@@ -74,10 +74,6 @@
+             if(v>0){w.push_back({basic[i],v});den+=long(v)*rewards[basic[i]];}
+         }
+         if(den<=0)return false;
+-        for(int i=0;i<m-1;i++){
+-            Q v=0;for(auto& kv:w)v+=kv.second*cols[kv.first][i];
+-            if(v>den)return false;
+-        }
+         witness=w;denominator=den;return true;
+     }
+     std::unordered_map<Mask,std::vector<Q>> moments_cache;
+@@ -88,10 +84,9 @@
+     }
+     int run(const Seq& z,int orders,bool adapt){
+         if(local.cache.size()>60000)local.cache.clear();
+-        if(moments_cache.size()>20000)moments_cache.clear();
++        if(moments_cache.size()>40000)moments_cache.clear();
+         tags.clear();witness.clear();denominator=0;
+-        Mask top=mask(z);
+-        auto ss=strips(top);
++        Mask top=mask(z);auto ss=strips(top);
+         ss.erase(std::remove(ss.begin(),ss.end(),0),ss.end());
+         ss.erase(std::remove(ss.begin(),ss.end(),top),ss.end());
+         std::vector<const Row*> rows;
+@@ -99,68 +94,106 @@
+         const Row& full=local.row(top);
+         if(full.gap>=0)return 0;
+         Q B=-full.gap;
+-        std::vector<std::vector<Q>> cols;
+         auto gain=local.benefits(z,full);
+-        auto vtop=moments(top,full);
+-        for(int k=1;k<q;k++){
+-            if(gain[k]>0){
+-                tags.push_back({'s',unsigned(k),1/gain[k]});
+-                auto& v=cols.emplace_back();
+-                for(auto r:rows)v.push_back(k<int(r->coeff.size()) ? r->coeff[k]/(gain[k]*r->gap):Q(0));
+-            }
+-            Q mk=(vtop[q]-local.bin[k]*vtop[k])/B;
+-            if(mk>0){
++        std::vector<std::vector<double>> cols;
++        std::vector<double> dh;for(auto row:rows)dh.push_back(row->gap.get_d());
++        for(int k=1;k<q;k++)if(gain[k]>0){
++            tags.push_back({'s',unsigned(k),1/gain[k]});
++            double g=gain[k].get_d();auto& v=cols.emplace_back();
++            for(auto r:rows)v.push_back(k<int(r->ratio.size())?r->ratio[k]/g:0);
++        }
++        std::unordered_map<Mask,std::vector<Q>> residual;
++        auto prove=[&](){
++            Seq rewards(cols.size(),1);
++            if(!certify(cols,rewards))return false;
++            std::vector<Q> weights;
++            for(auto kv:witness)weights.push_back(tags[kv.first].scale*kv.second/denominator);
++            Z den=1;
++            for(const Q& w:weights)mpz_lcm(den.get_mpz_t(),den.get_mpz_t(),w.get_den_mpz_t());
++            std::vector<Z> numer;
++            for(const Q& w:weights)numer.push_back((den/w.get_den())*w.get_num());
++            for(size_t i=0;i<rows.size();i++){
++                Z integerCost=0;Q other=0;
++                for(size_t j=0;j<witness.size();j++){
++                    const auto& tag=tags[witness[j].first];unsigned k=tag.key;
++                    if(tag.kind=='s'){
++                        if(k<rows[i]->coeff.size())
++                            mpz_addmul(integerCost.get_mpz_t(),numer[j].get_mpz_t(),rows[i]->coeff[k].get_mpz_t());
++                    }else if(tag.kind=='m'){
++                        if(k<=unsigned(size(ss[i])))other+=numer[j]*local.bin[k]*moments(ss[i],*rows[i])[k];
++                    }else if(ss[i]&k)other+=numer[j]*residual.at(k)[i];
++                }
++                if(other>rows[i]->gap*den-integerCost)return false;
++            }
++            return true;
++        };
++        auto add_marked=[&](){
++            auto vtop=moments(top,full);
++            for(int k=1;k<q;k++){
++                Q mk=(vtop[q]-local.bin[k]*vtop[k])/B;
++                if(mk<=0)continue;
+                 tags.push_back({'m',unsigned(k),1/mk});
+-                auto& v=cols.emplace_back();
+-                for(size_t i=0;i<ss.size();i++)v.push_back(local.bin[k]*moments(ss[i],*rows[i])[k]/(mk*rows[i]->gap));
+-            }
+-        }
+-        Seq rewards(cols.size(),1);
+-        if(certify(cols,rewards))return 1;
+-        ss.push_back(top);
++                auto& v=cols.emplace_back();double g=local.bin[k].get_d()/mk.get_d();
++                for(size_t i=0;i<rows.size();i++)v.push_back(k<=size(ss[i]) ? g*moments(ss[i],*rows[i])[k].get_d()/dh[i] : 0.);
++            }
++        };
++        bool marked=false;std::vector<Mask> labels=ss;labels.push_back(top);
+         for(auto it=z.rbegin();it!=z.rend();++it){
+             int c=*it;if(top&bit(c+1))continue;
+-            auto col=sk.column(z,c,ss);
++            auto col=sk.bounded_column(z,c,labels,1);
+             if(col.back()>=0)continue;
+-            Q scale=-B/col.back();
++            Q scale=-B/col.back();col.pop_back();
+             tags.push_back({'r',bit(c),scale});
+-            col.pop_back();
+-            for(size_t i=0;i<col.size();i++)col[i]*=scale/rows[i]->gap;
+-            cols.push_back(std::move(col));
+-            rewards.push_back(1);
+-            if(certify(cols,rewards))return 2;
+-        }
+-        for(int k=2;k<=orders;k++){
+-            for(Mask j:ss)if(size(j)==k){
+-                auto col=further[k-2].marked_column(z,j,ss);
+-                if(col.back()>=0)continue;
+-                Q scale=-B/col.back();tags.push_back({'r',j,scale});col.pop_back();
+-                for(size_t i=0;i<col.size();i++)col[i]*=scale/rows[i]->gap;
+-                cols.push_back(std::move(col));rewards.push_back(1);
+-                if(certify(cols,rewards))return 2;
+-            }
+-        }
+-        if(adapt)for(int step=0;step<16;step++){
+-            std::vector<double> dual;
+-            if(certify(cols,rewards,&dual))return 3;
+-            if(dual.empty())break;
+-            auto state=dual;
+-            for(size_t i=0;i<rows.size();i++)state[i]*=B.get_d()/rows[i]->gap.get_d();
+-            state.push_back(1);
+-            bool added=false;
+-            for(Mask j:ss)if(size(j)<=orders){
+-                int k=size(j);
+-                auto col=(k==1? sk:further[k-2]).marked_column(z,j,ss,&state);
+-                double expectation=0;
+-                for(size_t i=0;i<ss.size();i++)expectation+=state[i]*col[i].get_d();
+-                if(expectation>=-1e-10)continue;
+-                int reward=sgn(-col.back());
+-                Q scale=col.back()!=0 ? B/abs(col.back()) : Q(1);
+-                col.pop_back();
+-                for(size_t i=0;i<col.size();i++)col[i]*=scale/rows[i]->gap;
+-                cols.push_back(std::move(col));rewards.push_back(reward);added=true;
+-            }
+-            if(!added)break;
++            auto& v=cols.emplace_back();double g=scale.get_d();
++            for(size_t i=0;i<rows.size();i++)v.push_back(col[i].get_d()*g/dh[i]);
++            residual.emplace(bit(c),std::move(col));
++            if(prove())return 2;
++            if(!marked){add_marked();marked=true;if(prove())return 2;}
++        }
++        // Fit prices against the singleton-size cost first; their validity is
++        // checked against the true or conservatively bounded cost at every row.
++        for(size_t j=0;j<tags.size();j++)if(tags[j].kind=='r'){
++            const auto& tag=tags[j];int c=node(tag.key);
++            for(size_t i=0;i<ss.size();i++){
++                Mask m=ss[i];
++                if(!(m&tag.key)||size(m)==1)continue;
++                double g=double(2*q-size(m)+c)/(q+c);
++                for(Mask a=m^tag.key;a;a&=a-1)g*=double(c+1-node(a))/(c-node(a));
++                cols[j][i]=std::min(cols[j][i],g*(q+1)*tag.scale.get_d()/dh[i]);
++            }
++        }
++        std::unordered_map<Mask,std::unordered_map<size_t,bool>> already;
++        for(int iter=0;iter<10;iter++){
++            if(prove())return 2;
++            Seq rewards(cols.size(),1);if(!certify(cols,rewards))break;
++            std::vector<size_t> bad;
++            for(size_t i=0;i<ss.size();i++){
++                double cost=0;
++                for(auto kv:witness){
++                    const auto& tag=tags[kv.first];
++                    double v= tag.kind=='r' ? residual.at(tag.key)[i].get_d()*tag.scale.get_d()/dh[i] : cols[kv.first][i];
++                    cost+=v*kv.second/denominator;
++                }
++                if(cost>1-1e-10)bad.push_back(i);
++            }
++            bool changed=false;
++            for(auto kv:witness){
++                const auto& tag=tags[kv.first];
++                if(tag.kind!='r')continue;
++                std::vector<Mask> lbl;
++                std::vector<size_t> idx;
++                for(auto i:bad)if((ss[i]&tag.key)&& !already[tag.key].count(i)){
++                    lbl.push_back(ss[i]);idx.push_back(i);already[tag.key][i]=true;
++                }
++                if(lbl.empty())continue;
++                changed=true;
++                auto ex=sk.marked_column(z,tag.key,lbl);
++                for(size_t i=0;i<idx.size();i++){
++                    residual.at(tag.key)[idx[i]]=ex[i];
++                    cols[kv.first][idx[i]]=ex[i].get_d()*tag.scale.get_d()/dh[idx[i]];
++                }
++            }
++            if(!changed)break;
+         }
+         return -1;
+     }

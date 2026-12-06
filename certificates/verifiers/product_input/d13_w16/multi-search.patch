@@ -1,0 +1,72 @@
+--- lazy.cpp
++++ multi.cpp
+@@ -1,6 +1,6 @@
+ // Combine exact canonical corner columns, unmarked shared gains and full-marked ranks.
+ #define CORNER_LIBRARY
+-#include "lazycorner.cpp"
++#include "multicorner.cpp"
+ struct Problem {
+     int q;
+     struct Tag { char kind; unsigned key; Q scale; };
+@@ -138,28 +138,35 @@
+             }
+         };
+         bool marked=false;std::vector<Mask> labels=ss;labels.push_back(top);
+-        for(auto it=z.rbegin();it!=z.rend();++it){
+-            int c=*it;if(top&bit(c+1))continue;
+-            auto col=sk.bounded_column(z,c,labels,1);
++        std::vector<Mask> candidates;
++        for(int k=1;k<=orders;k++){
++            for(auto it=labels.rbegin();it!=labels.rend();++it)if(size(*it)==k)candidates.push_back(*it);
++        }
++        for(Mask mark:candidates){
++            SignedKernel& kernel=size(mark)==1 ? sk : further[size(mark)-2];
++            auto col=kernel.bounded_mark(z,mark,labels);
+             if(col.back()>=0)continue;
+             Q scale=-B/col.back();col.pop_back();
+-            tags.push_back({'r',bit(c),scale});
++            tags.push_back({'r',mark,scale});
+             auto& v=cols.emplace_back();double g=scale.get_d();
+             for(size_t i=0;i<rows.size();i++)v.push_back(col[i].get_d()*g/dh[i]);
+-            residual.emplace(bit(c),std::move(col));
++            residual.emplace(mark,std::move(col));
+             if(prove())return 2;
+             if(!marked){add_marked();marked=true;if(prove())return 2;}
+         }
+         // Fit prices against the singleton-size cost first; their validity is
+         // checked against the true or conservatively bounded cost at every row.
+         for(size_t j=0;j<tags.size();j++)if(tags[j].kind=='r'){
+-            const auto& tag=tags[j];int c=node(tag.key);
++            const auto& tag=tags[j];int k=size(tag.key);
+             for(size_t i=0;i<ss.size();i++){
+                 Mask m=ss[i];
+-                if(!(m&tag.key)||size(m)==1)continue;
+-                double g=double(2*q-size(m)+c)/(q+c);
+-                for(Mask a=m^tag.key;a;a&=a-1)g*=double(c+1-node(a))/(c-node(a));
+-                cols[j][i]=std::min(cols[j][i],g*(q+1)*tag.scale.get_d()/dh[i]);
++                if((m&tag.key)!=tag.key || m==tag.key)continue;
++                double g=1;
++                for(Mask a=tag.key;a;a&=a-1){
++                    int c=node(a);g*=double(2*q-size(m)+c)/(q+c);
++                    for(Mask t=m^tag.key;t;t&=t-1)g*=double(c+1-node(t))/(c-node(t));
++                }
++                cols[j][i]=std::min(cols[j][i],g*(local.bin[k].get_d()+1)*tag.scale.get_d()/dh[i]);
+             }
+         }
+         std::unordered_map<Mask,std::unordered_map<size_t,bool>> already;
+@@ -182,12 +189,13 @@
+                 if(tag.kind!='r')continue;
+                 std::vector<Mask> lbl;
+                 std::vector<size_t> idx;
+-                for(auto i:bad)if((ss[i]&tag.key)&& !already[tag.key].count(i)){
++                for(auto i:bad)if((ss[i]&tag.key)==tag.key && !already[tag.key].count(i)){
+                     lbl.push_back(ss[i]);idx.push_back(i);already[tag.key][i]=true;
+                 }
+                 if(lbl.empty())continue;
+                 changed=true;
+-                auto ex=sk.marked_column(z,tag.key,lbl);
++                SignedKernel& kernel=size(tag.key)==1 ? sk : further[size(tag.key)-2];
++                auto ex=kernel.marked_column(z,tag.key,lbl);
+                 for(size_t i=0;i<idx.size();i++){
+                     residual.at(tag.key)[idx[i]]=ex[i];
+                     cols[kv.first][idx[i]]=ex[i].get_d()*tag.scale.get_d()/dh[idx[i]];

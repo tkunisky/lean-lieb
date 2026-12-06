@@ -1,0 +1,194 @@
+name: Comparators
+
+# Adapted from the workflows of github.com/scottnarmstrong/elboim-sly.
+# Runs leanprover/comparator, through scripts/verify_comparator.sh, on
+# LiebChallenges/comparator.json (Lean kernel + independent NanoDa Rust kernel).
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comparators-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LANDRUN_REV: "811cfff51ceaf3d9843708aa6d22e9b84ccac8b4"  # zouuup/landrun
+  NANODA_REV: "68d5ca9db226849b41a6fff59d796ff19d0a8840"   # robsimmons/nanoda_lib
+
+jobs:
+  comparator:
+    name: Comparator audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Free runner disk space
+        run: |
+          set -Eeuo pipefail
+          if [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+              /usr/share/swift /usr/local/share/powershell /usr/local/share/chromium \
+              /usr/share/boost /usr/local/lib/node_modules /usr/lib/jvm \
+              /usr/lib/google-cloud-sdk /usr/share/miniconda /opt/microsoft /opt/google \
+              /opt/az /opt/pipx
+            sudo find /opt/hostedtoolcache -mindepth 1 -maxdepth 1 ! -name go -exec rm -rf {} +
+            sudo docker image prune --all --force > /dev/null || true
+          fi
+          df -h /
+          available_kib="$(df -Pk . | awk 'NR==2 {print $4}')"
+          test "$available_kib" -ge 37748736
+
+      - name: Choose a scratch directory
+        run: |
+          set -Eeuo pipefail
+          scratch="$RUNNER_TEMP/scratch"
+          if [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]] && [[ -d /mnt ]]; then
+            sudo mkdir -p /mnt/scratch
+            sudo chown "$(id -u):$(id -g)" /mnt/scratch
+            scratch=/mnt/scratch
+          fi
+          mkdir -p "$scratch"
+          echo "SCRATCH=$scratch" >> "$GITHUB_ENV"
+          df -h "$scratch"
+          nproc
+          free -h
+
+      - name: Set up Lean and Mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+          use-mathlib-cache: true
+
+      - name: Restore project build artifacts
+        id: cache-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .lake/build
+          key: lake-cmp-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-cmp-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - name: Build the library, then the challenge and solution
+        timeout-minutes: 300
+        run: |
+          set -o pipefail
+          rm -rf .lake/build/lib/lean/LiebChallenges .lake/build/ir/LiebChallenges
+          lake build
+          lake build LiebChallenges
+          rm -rf ~/.cache/mathlib
+          df -h / "$SCRATCH"
+
+      - name: Restore verification tools
+        id: tools-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/tools
+          key: cmp-tools-v2-${{ hashFiles('scripts/verify_comparator.sh', 'lean-toolchain') }}-${{ env.LANDRUN_REV }}-${{ env.NANODA_REV }}
+
+      - name: Set up Go (for landrun)
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Build landrun
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/tools/bin
+          CGO_ENABLED=0 GOBIN="$HOME/tools/bin" \
+            go install "github.com/zouuup/landrun/cmd/landrun@$LANDRUN_REV"
+
+      - name: Build nanoda
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        run: |
+          command -v cargo >/dev/null || {
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+              | sh -s -- -y --profile minimal --default-toolchain stable
+          }
+          export PATH="$HOME/.cargo/bin:$PATH"
+          src="$SCRATCH/nanoda_lib"
+          rm -rf "$src"
+          git clone --filter=blob:none https://github.com/robsimmons/nanoda_lib "$src"
+          git -C "$src" checkout --detach "$NANODA_REV"
+          (cd "$src" && CARGO_TARGET_DIR="$SCRATCH/nanoda-target" cargo build --release --locked)
+          mkdir -p ~/tools/bin
+          install -m 755 "$SCRATCH/nanoda-target/release/nanoda_bin" ~/tools/bin/nanoda_bin
+
+      - name: Add swap space for the NanoDa replay
+        run: |
+          set -Eeuo pipefail
+          free -h
+          if [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
+            sudo fallocate -l 16G "$SCRATCH/comparator.swap"
+            sudo chmod 600 "$SCRATCH/comparator.swap"
+            sudo mkswap "$SCRATCH/comparator.swap" > /dev/null
+            sudo swapon "$SCRATCH/comparator.swap"
+          fi
+          free -h
+
+      - name: Run the comparator
+        run: |
+          set -uo pipefail
+          export LIEB_COMPARATOR_CACHE="$HOME/tools/lieb-comparator"
+          export COMPARATOR_LANDRUN="$HOME/tools/bin/landrun"
+          export COMPARATOR_NANODA="$HOME/tools/bin/nanoda_bin"
+          workdir="$SCRATCH/comparator-work"
+          logs="${RUNNER_TEMP:-/tmp}/comparator-logs"
+          rm -rf "$workdir" "$logs"
+          mkdir -p "$workdir" "$logs"
+          trap 'rm -rf "$workdir"' EXIT
+          cfg=LiebChallenges/comparator.json
+          test -f "$cfg" || { echo "missing $cfg"; exit 1; }
+          mkdir -p "$workdir/run"
+          if TMPDIR="$workdir/run" scripts/verify_comparator.sh 2>&1 | tee "$logs/comparator.log" \
+             && grep -q "Your solution is okay!" "$logs/comparator.log"; then
+            echo "Comparator: OK"
+          else
+            echo "Comparator: FAILED"
+            exit 1
+          fi
+
+      - name: Save project build artifacts
+        if: always() && steps.cache-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .lake/build
+          key: lake-cmp-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+
+      - name: Check verification tools
+        id: tools-ok
+        if: always() && steps.tools-cache.outputs.cache-hit != 'true'
+        run: |
+          test -x "$HOME/tools/bin/landrun"
+          test -x "$HOME/tools/bin/nanoda_bin"
+
+      - name: Save verification tools
+        if: always() && steps.tools-cache.outputs.cache-hit != 'true' && steps.tools-ok.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/tools
+          key: cmp-tools-v2-${{ hashFiles('scripts/verify_comparator.sh', 'lean-toolchain') }}-${{ env.LANDRUN_REV }}-${{ env.NANODA_REV }}
+
+      - name: Upload comparator logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: comparator-logs
+          path: ${{ runner.temp }}/comparator-logs/*.log

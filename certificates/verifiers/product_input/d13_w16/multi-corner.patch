@@ -1,0 +1,136 @@
+--- lazycorner.cpp
++++ multicorner.cpp
+@@ -71,7 +71,7 @@
+     // Enumerate a horizontal addition via the prefixes of equal-height columns
+     // that receive new cells, with the remaining new cells placed in row one.
+     // The reduced determinants in 0388 select the full-sector sign exactly.
+-    bool full_sign(const Seq& z,Mask mark,unsigned K,const Seq& h) {
++    bool full_sign(const Seq& z,Mask mark,unsigned K,const Seq& h,Q* scalar=nullptr) {
+         const int b=h.size(),first=p-size(K);
+         int overlap=0;
+         Seq y,extra;
+@@ -86,7 +86,13 @@
+             if(runs.empty() || runs.back().second+1!=x)runs.push_back({x,x});
+             else runs.back().second=x;
+         }
+-        if(runs.empty())return overlap%2;
++        if(runs.empty()){
++            if(scalar){
++                Z den=1;for(int t:y)den*=b-t;
++                *scalar=frac(overlap%2?-fact[y.size()]:fact[y.size()],den);
++            }
++            return overlap%2;
++        }
+         auto A=[&](int x){Z v=b+first-x;for(auto t:runs)v*=t.second+1-x;return v;};
+         auto B=[&](int x){Z v=b-x;for(auto t:runs)v*=t.first-x;return v;};
+         int d=runs.size();Matrix V(d,Poly(d)),W=V;
+@@ -101,7 +107,11 @@
+             }
+         }
+         Z den=determinant(std::move(V));if(!den)throw std::runtime_error("singular run functionals");
+-        Z num=determinant(std::move(W));if(!num)return false;
++        Z num=determinant(std::move(W));if(!num){if(scalar)*scalar=0;return false;}
++        if(scalar){
++            Z bottom=den;for(int x:y)bottom*=B(x);
++            *scalar=frac((overlap%2?-fact[y.size()]:fact[y.size()])*num,bottom);
++        }
+         int sign=sgn(num)*sgn(den)*(overlap%2?-1:1);
+         for(int x:y)sign*=sgn(B(x));
+         if(!sign)throw std::runtime_error("uncancelled run pole");
+@@ -139,7 +149,7 @@
+         std::vector<Output> out;
+         for(unsigned K:choices){
+             if(size(K)>p)continue;
+-            bool negative=all ? false : full_sign(z,mark,K,h);
++            Q a;bool negative=all ? false : full_sign(z,mark,K,h,negativeMass ? &a : nullptr);
+             if(!all && !negative)continue;
+             Seq nu=mu,newcells;
+             for(int j=0;j<b;j++)if(K&(1U<<j)){nu[h[j]]++;newcells.push_back(j-h[j]);}
+@@ -147,23 +157,8 @@
+             for(int j=0;j<extra;j++)newcells.push_back(b+j);
+             Output o{frac(degree(nu),induced),{},negative,nu};
+             if(negativeMass) {
+-                Seq y;int overlap=0,u=0;bool hole=false;
+-                for(int j=0;j<q;j++){
+-                    if(mark&bit(z[j])){if(K&(1U<<j)){hole=true;u=j-h[j];}}
+-                    else if(K&(1U<<j))++overlap;
+-                    else y.push_back(z[j]);
+-                }
+-                Z den=1,content_prod=1;
+-                for(int t:y)den*=b-t;
++                Z content_prod=1;
+                 for(int t:newcells)content_prod*=q+t;
+-                int m=y.size();
+-                Q a=frac(fact[m],den);
+-                if(hole){
+-                    I128 rn=1,rd=1;
+-                    for(int t:y){rn*=u+1-t;rd*=u-t;}
+-                    a=frac(fact[m-1],den)*((b-u+m-1)*frac(integer(rn),integer(rd))-(b-u-1));
+-                }
+-                if(overlap%2)a=-a;
+                 if(a>=0)throw std::runtime_error("full mass sign");
+                 Q dimension_ratio=o.pi*frac(content_prod,fact[p]);
+                 *negativeMass+=a*dimension_ratio;
+@@ -274,34 +269,34 @@
+         }
+         return value;
+     }
+-    std::vector<Q> bounded_column(const Seq& z,int c,const std::vector<Mask>& labels,int limit) {
+-        const Mask corner=bit(c),top=mask(z);Seq alpha(q);int row=0;
++    std::vector<Q> bounded_mark(const Seq& z,Mask corner,const std::vector<Mask>& labels) {
++        const Mask top=mask(z);Seq alpha(q),delta(q);
+         for(int j=0;j<q;j++){
+-            int h=j+1-z[j];for(int i=0;i<h;i++)alpha[i]++;
+-            if(z[j]==c)row=h-1;
+-        }
+-        Seq delta=alpha;delta[row]--;
+-        Z dim=dimension_numerator(delta)*fact[2*q-2]/(fact[q-1]*fact[q-1]);
++            int h=j+1-z[j];
++            for(int i=0;i<h;i++)alpha[i]++;
++            if(corner&bit(z[j]))delta[h-1]--;
++        }
++        for(int i=0;i<q;i++)delta[i]+=alpha[i];
++        Z rank=fact[q]/(fact[p]*fact[q-p]);
++        Z dim=dimension_numerator(delta)*fact[q-1+p]/(fact[q-1]*fact[p]);
+         Q neg=0,negPi=0,t=0;for(const auto &o:outputs(z,corner,false,&neg,&t))negPi+=o.pi;
+         t*=frac(fact[p]*fact[q-1],fact[q-1+p]);
+         if(t<0 || t>1)throw std::runtime_error("negative-space fraction");
+         Q v=4*65536*t*(1-t),mean=512*t;
+         Z variance=(v.get_num()+v.get_den()-1)/v.get_den();
+         Z intercept=(mean.get_num()+mean.get_den()-1)/mean.get_den();
+-        std::vector<Mask> chosen;
+-        for(Mask m:labels)if((m&corner) && size(m)<=limit)chosen.push_back(m);
+-        std::vector<Q> exact;
+-        if(limit>1 && !chosen.empty())exact=marked_column(z,corner,chosen);
+-        std::vector<Q> result;size_t index=0;
++        std::vector<Q> result;
+         for(Mask m:labels){
+             int i=size(m);
+-            if(!(m&corner)){result.emplace_back(0);continue;}
+-            if(i==1 && limit<=1){result.push_back(frac(2*q-1+c,q+c)*(q-1+2*negPi));continue;}
+-            if(i<=limit){result.push_back(exact[index++]);continue;}
+-            I128 n=2*q-i+c,d=q+c;
+-            for(Mask t=m^corner;t;t&=t-1){n*=c+1-node(t);d*=c-node(t);}
+-            Q g=frac(integer(n),integer(d));
+-            if(m==top){result.push_back(g*(q-1+2*neg));continue;}
++            if((m&corner)!=corner){result.emplace_back(0);continue;}
++            Q g=1;
++            for(Mask a=corner;a;a&=a-1){
++                int c=node(a);I128 n=2*q-i+c,d=q+c;
++                for(Mask t=m^corner;t;t&=t-1){n*=c+1-node(t);d*=c-node(t);}
++                g*=frac(integer(n),integer(d));
++            }
++            if(m==corner){result.push_back(g*(rank-1+2*negPi));continue;}
++            if(m==top){result.push_back(g*(rank-1+2*neg));continue;}
+             Seq eta=alpha;
+             for(int j=0;j<q;j++)if(m&bit(z[j]))eta[j-z[j]]--;
+             eta.back()=i-q;
+@@ -309,7 +304,7 @@
+             Z ratio=variance*(dim-ds)/ds,root;
+             if(ratio<0)throw std::runtime_error("sector dimension");
+             mpz_sqrt(root.get_mpz_t(),ratio.get_mpz_t());
+-            result.push_back(g*(q-1+frac(intercept+root+1,256)));
++            result.push_back(g*(rank-1+frac(intercept+root+1,256)));
+         }
+         return result;
+     }
