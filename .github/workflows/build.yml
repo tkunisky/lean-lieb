@@ -105,6 +105,20 @@ jobs:
       - name: Verify certificate manifest and rank-14 core census
         run: python3 certificates/verifiers/verify_all.py --check-manifest
 
+      - name: Replay a sample of the certificates
+        run: |
+          set -Eeuo pipefail
+          sudo apt-get update -qq > /dev/null
+          sudo apt-get install -y -qq libgmp-dev python3-gmpy2 python3-numpy python3-scipy > /dev/null
+          export PYTHONDONTWRITEBYTECODE=1
+          P=certificates/verifiers/product_input
+          python3 certificates/verifiers/verify_all.py --sample-tableau
+          python3 $P/d10_marked/check.py
+          python3 $P/d10_hooks/check.py
+          python3 $P/d11_odd/replay.py
+          python3 $P/d11_odd/verify.py
+          python3 $P/d13_w16_tail/verify.py
+
       - name: Save project build artifacts
         if: success() && steps.cache-restore.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
