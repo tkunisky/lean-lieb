@@ -21,8 +21,9 @@ public import Mathlib.RepresentationTheory.Character
 /-!
 # Challenge: Lieb's permanental dominance conjecture for immanants
 
-Headline kernel-verified theorems of `paper/paper.tex`:
+The all-orders theorem and the four earlier results proved entirely in Lean
 
+- `normImmanant_le_permanent`
 - `normImmanant_le_permanent_of_ge_10_132`
 - `exists_normImmanant_le_permanent`
 - `normImmanant_le_permanent_of_durfeeRank_le_seven`
@@ -106,6 +107,13 @@ public section
 namespace Lieb.Challenge
 
 open scoped ComplexOrder
+
+theorem normImmanant_le_permanent :
+    ∀ n : ℕ, 1 ≤ n → ∀ A : Matrix (Fin n) (Fin n) ℂ, A.PosSemidef →
+      ∀ p : Nat.Partition n,
+        (normImmanant p A).im = 0 ∧ A.permanent.im = 0 ∧
+          (normImmanant p A).re ≤ A.permanent.re :=
+  sorry
 
 /-- Explicit large-order Lieb permanental dominance for all complex Hermitian positive semidefinite
 matrices of order `n ≥ 10 ^ 132`. -/

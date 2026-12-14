@@ -1,13 +1,13 @@
 cff-version: 1.2.0
-message: "If you use this formalization or certificate archive, please cite it as below."
-title: "Lieb's permanental dominance conjecture for immanants of all sufficiently large orders: Lean 4 formalization and certificate archive"
+message: "Please cite this software if you use the all-orders formalization."
+title: "Lieb's permanental dominance conjecture for immanants in Lean 4"
 type: software
 abstract: >-
-  A Lean 4 and Mathlib formalization of Lieb's permanental dominance conjecture
-  for immanants (H = S_n) of all orders n >= 10^132, all partitions of Durfee
-  rank <= 7, and all orders n <= 63, together with Lean 4 soundness proofs and
-  independently verified exact rational certificates establishing Durfee rank
-  <= 13 (all orders) and all orders n <= 211.
+  A Lean 4 and Mathlib proof of ordinary permanental dominance for every
+  positive order. For every complex Hermitian positive semidefinite matrix,
+  the normalized immanant associated to any irreducible character of the
+  full symmetric group is at most the permanent. Lean checks all finite
+  calculations in the proof.
 authors:
   - family-names: Kunisky
     given-names: Dmitriy

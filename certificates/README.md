@@ -1,6 +1,6 @@
 # Exact Rational Certificates for Lieb Permanental Dominance
 
-This directory holds the complete, self-contained rational certificate archive and standalone exact-arithmetic verifiers behind the bounded-Durfee-rank theorem ($\delta(\lambda) \le 13$, all orders $n$, hence $n \le 195$) and the small-order theorem ($n \le 211$) in the accompanying paper (`paper/paper.tex`).
+This directory holds the complete, self-contained rational certificate archive and standalone exact-arithmetic verifiers behind the bounded-Durfee-rank theorem ($\delta(\lambda) \le 13$, all orders $n$, hence $n \le 195$) and the small-order theorem ($n \le 211$) in the first version of the accompanying paper (`paper/paper.tex`).
 
 All **237** compressed archive files (**49.36 MB** total) sit strictly inside the two soundness theorems proved in Section 5 of the paper and formalized in Lean 4, and every archive replays in full in exact rational arithmetic with the verifiers in `verifiers/`, by the commands below.
 
